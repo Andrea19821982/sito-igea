@@ -83,7 +83,7 @@ async function provaPagina(ctx, voce, schermo) {
 		senzaAlt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.currentSrc || i.src).slice(0, 3),
 		lingua: document.documentElement.lang,
 		// Elementi che escono dal bordo destro: tabelle, schede, percorso e pulsanti del menu.
-		fuori: [...document.querySelectorAll('.tabella, .schede, .percorso, .altre-news, #menu .solo-telefono')]
+		fuori: [...document.querySelectorAll('.tabella, .schede, .percorso, .altre-news, #testata .btn-testata, #menu-btn')]
 			.filter(e => e.getClientRects().length && e.getBoundingClientRect().right > window.innerWidth + 1).map(e => e.className).slice(0, 3),
 		descrizione: (document.querySelector('meta[name="description"]') || {}).content,
 	}));
@@ -131,13 +131,31 @@ async function provaHome(browser) {
 	if (await btn.isVisible()) {
 		await btn.click();
 		const aperto = await page.evaluate(() => document.getElementById('menu-btn').getAttribute('aria-expanded') === 'true' && document.getElementById('menu').contains(document.activeElement));
-		const invito = page.locator('#menu .solo-telefono');
-		if (await invito.count()) (await invito.isVisible()) ? ok('menu del telefono: pulsante del preventivo visibile') : ko('menu del telefono: pulsante del preventivo nascosto');
 		await page.keyboard.press('Escape');
 		const chiuso = await page.evaluate(() => document.getElementById('menu-btn').getAttribute('aria-expanded') === 'false' && document.activeElement.id === 'menu-btn');
 		aperto && chiuso ? ok('menu del telefono: apertura, fuoco ed Esc') : ko('menu del telefono: apertura o chiusura non corrette');
 	} else {
 		avviso('pulsante del menu non visibile a 390 px');
+	}
+
+	// Il preventivo resta in testata anche dopo la hero, senza sovrapporsi al pulsante del menu.
+	await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+	const testata = await page.evaluate(() => {
+		const p = document.querySelector('#testata .btn-testata'), m = document.getElementById('menu-btn');
+		if (!p || !m) return null;
+		const a = p.getBoundingClientRect(), b = m.getBoundingClientRect();
+		return { visibile: a.width > 0 && a.top >= 0 && a.bottom <= window.innerHeight, sovrapposti: !(a.right <= b.left || b.right <= a.left), dentro: a.right <= window.innerWidth && b.right <= window.innerWidth };
+	});
+	testata && testata.visibile && !testata.sovrapposti && testata.dentro ? ok('telefono: pulsante del preventivo in testata a metà pagina') : ko(`telefono: pulsante del preventivo in testata ${JSON.stringify(testata)}`);
+	await page.evaluate(() => window.scrollTo(0, 0));
+
+	// Il disegno della dea arriva dal file SVG quando la sezione si avvicina, e deve essere un vero SVG.
+	if (await page.locator('.dea').count()) {
+		await page.locator('.dea').scrollIntoViewIfNeeded();
+		await page.waitForFunction(() => document.getElementById('dea-svg'), null, { timeout: 5000 }).catch(() => {});
+		const dea = await page.evaluate(() => { const s = document.getElementById('dea-svg'); return s ? (s instanceof SVGSVGElement && s.getBoundingClientRect().height > 100) : false; });
+		dea ? ok('disegno della dea caricato dal file') : ko('disegno della dea non caricato o non visibile');
+		await page.evaluate(() => window.scrollTo(0, 0));
 	}
 
 	// Test degli adempimenti: lavoratori sì, da 1 a 15, alimenti, nessun adempimento già presente.
@@ -153,11 +171,36 @@ async function provaHome(browser) {
 		erroreVuoto && voci >= 6 ? ok(`test degli adempimenti: ${voci} voci nel risultato`) : ko(`test degli adempimenti: errore senza risposta "${erroreVuoto}", voci ${voci}`);
 		if (await page.locator('#modulo').count()) {
 			await page.locator('#test-invia').click();
-			const pre = await page.evaluate(() => ({ area: document.getElementById('area').value, msg: document.getElementById('messaggio').value }));
+			await page.waitForTimeout(200);
+			const pre = await page.evaluate(() => ({ area: document.getElementById('area').value, msg: document.getElementById('messaggio').value, fuoco: document.activeElement.id, nota: (document.getElementById('nota-test') || {}).textContent || '', nome: document.getElementById('nome').getBoundingClientRect().top }));
 			pre.area === 'sicurezza' && pre.msg.includes('HACCP') ? ok('il risultato del test precompila il modulo') : ko(`precompilazione del modulo: area "${pre.area}"`);
+			pre.fuoco === 'nome' && pre.nota.trim() && pre.nome > 0 && pre.nome < 844 ? ok('dopo il test: modulo in vista, nota di stato e fuoco sul nome') : ko(`dopo il test: fuoco "${pre.fuoco}", nota "${pre.nota}", campo nome a ${Math.round(pre.nome)} px`);
 		}
 	}
+	// Domanda 4 con la prima casella nascosta (senza lavoratori, solo alimenti): il fuoco va sulla prima visibile.
+	if (await page.locator('#test').count()) {
+		await page.locator('#test-rifai').click();
+		await page.locator('input[name="lavoratori"][value="no"]').check();
+		await page.locator('#test-avanti').click();
+		await page.locator('input[name="attivita"][value="alimenti"]').check();
+		await page.locator('#test-avanti').click();
+		const f4 = await page.evaluate(() => { const a = document.activeElement; return a && a.name === 'gia' ? a.value : (a && (a.id || a.tagName)); });
+		f4 === 'haccp' ? ok('test: alla domanda 4 il fuoco va sulla prima risposta visibile') : ko(`test: alla domanda 4 il fuoco è su "${f4}"`);
+	}
 	await ctx.close();
+
+	// Menu aperto su schermo basso (telefono in orizzontale): l'ultima voce si raggiunge scorrendo il menu.
+	const ctx2 = await browser.newContext({ viewport: { width: 740, height: 360 }, hasTouch: true, reducedMotion: 'reduce' });
+	const p2 = await ctx2.newPage();
+	await p2.goto(base + '/', { waitUntil: 'load' });
+	if (await p2.locator('#menu-btn').isVisible()) {
+		await p2.locator('#menu-btn').click();
+		const ultima = p2.locator('#menu a').last();
+		await ultima.scrollIntoViewIfNeeded();
+		const r = await ultima.evaluate(e => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, h: window.innerHeight }; });
+		r.top >= 0 && r.bottom <= r.h ? ok('menu su schermo basso: l\'ultima voce si raggiunge') : ko(`menu su schermo basso: ultima voce fuori schermo (${Math.round(r.bottom)} px su ${r.h})`);
+	}
+	await ctx2.close();
 }
 
 async function provaModulo(browser) {

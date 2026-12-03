@@ -59,7 +59,7 @@
 				<ul class="esiti" id="esiti"></ul>
 				<p class="avviso">Risultato indicativo: non sostituisce la valutazione dei rischi.</p>
 				<div class="test-azioni">
-					<a class="btn btn-pieno" href="#contatti" id="test-invia">Invia il risultato a IGEA <span class="fr" aria-hidden="true">→</span></a>
+					<a class="btn btn-pieno" href="#modulo" id="test-invia">Usa il risultato nel modulo <span class="fr" aria-hidden="true">→</span></a>
 					<button type="button" class="btn btn-bordo" id="test-rifai">Rifai il test</button>
 				</div>
 			</div>

@@ -101,6 +101,7 @@ $igea_privacy = get_privacy_policy_url();
 					</div>
 				<?php endif; ?>
 
+				<p class="nota-test" id="nota-test" role="status"></p>
 				<div class="campo"><label for="nome">Nome e cognome</label><input id="nome" name="nome" autocomplete="name" required maxlength="100" value="<?php echo esc_attr( $igea_v( 'nome' ) ); ?>"<?php echo $igea_attr( 'nome' ); // phpcs:ignore ?>><?php echo $igea_errore( 'nome' ); // phpcs:ignore ?></div>
 				<div class="campo"><label for="azienda">Azienda <span class="facolt">(facoltativo)</span></label><input id="azienda" name="azienda" autocomplete="organization" maxlength="120" value="<?php echo esc_attr( $igea_v( 'azienda' ) ); ?>"<?php echo $igea_attr( 'azienda' ); // phpcs:ignore ?>><?php echo $igea_errore( 'azienda' ); // phpcs:ignore ?></div>
 				<div class="campo"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="160" value="<?php echo esc_attr( $igea_v( 'email' ) ); ?>"<?php echo $igea_attr( 'email' ); // phpcs:ignore ?>><?php echo $igea_errore( 'email' ); // phpcs:ignore ?></div>

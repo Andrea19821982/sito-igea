@@ -28,9 +28,8 @@ defined( 'ABSPATH' ) || exit;
 				'fallback_cb'    => 'igea_menu_ripiego',
 			] );
 			?>
-			<a class="btn btn-pieno solo-telefono" href="<?php echo esc_url( igea_url_preventivo() ); ?>">Richiedi un preventivo <span class="fr" aria-hidden="true">→</span></a>
 		</nav>
-		<a class="btn btn-pieno solo-desktop" href="<?php echo esc_url( igea_url_preventivo() ); ?>">Richiedi un preventivo <span class="fr" aria-hidden="true">→</span></a>
+		<a class="btn btn-pieno btn-testata" href="<?php echo esc_url( igea_url_preventivo() ); ?>"><span class="testo-largo">Richiedi un preventivo</span><span class="testo-stretto">Preventivo</span> <span class="fr" aria-hidden="true">→</span></a>
 	</div>
 </header>
 

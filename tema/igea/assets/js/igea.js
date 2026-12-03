@@ -158,11 +158,27 @@
       window.scrollTo({top:oriz.getBoundingClientRect().top+window.scrollY+(oriz.offsetHeight-window.innerHeight)*pr,behavior:'instant'})});
   }
 
-  /* La dea Igea si disegna tratto per tratto mentre la sezione entra in vista */
-  var deaSvg=document.getElementById('dea-svg');
-  if(deaSvg&&!ridotto){
-    deaSvg.style.setProperty('--d','0');
-    alloScroll.push(function(){var b=deaSvg.getBoundingClientRect(),h=window.innerHeight,p=(h*0.92-b.top)/(h*0.5+b.height*0.55);deaSvg.style.setProperty('--d',limita(p,0,1).toFixed(3))});
+  /* La dea Igea si disegna tratto per tratto mentre la sezione entra in vista.
+     Il file SVG arriva solo quando la sezione si avvicina: stampato nella pagina pesava circa 120 KB.
+     L'indirizzo NON si legge dalla pagina (un autore potrebbe inserire un segnaposto con un suo SVG):
+     si ricava dal tag di questo stesso script, che il filtro dei contenuti non lascia scrivere. */
+  var deaPosto=document.querySelector('.dea-posto'),questo=document.currentScript||document.querySelector('script[src*="/assets/js/igea.js"]'),
+    deaUrl=questo&&questo.src?questo.src.replace(/assets\/js\/igea\.js(\?ver=[\w.-]+)?$/,'assets/img/dea.svg$1'):'';
+  if(deaPosto&&/\/assets\/img\/dea\.svg(\?ver=[\w.-]+)?$/.test(deaUrl)){
+    var deaCarica=function(){
+      fetch(deaUrl,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+        var svg=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;
+        if(!svg||svg.nodeName!=='svg')return;
+        svg=document.importNode(svg,true);deaPosto.replaceWith(svg);
+        if(ridotto)return;
+        var dea=function(){var b=svg.getBoundingClientRect(),h=window.innerHeight,p=(h*0.92-b.top)/(h*0.5+b.height*0.55);svg.style.setProperty('--d',limita(p,0,1).toFixed(3))};
+        svg.style.setProperty('--d','0');alloScroll.push(dea);dea();
+      }).catch(function(){});
+    };
+    if('IntersectionObserver' in window){
+      var deaIo=new IntersectionObserver(function(es){if(es[0].isIntersecting){deaIo.disconnect();deaCarica()}},{rootMargin:'900px 0px'});
+      deaIo.observe(deaPosto);
+    }else deaCarica();
   }
 
   /* Hero: allo scorrimento la sfera si ingrandisce e il testo sale */
@@ -222,7 +238,7 @@
     function vai(p,focus){cur=p;domande.forEach(function(d){d.hidden=+d.getAttribute('data-passo')!==p});
       passi.forEach(function(li,i){li.classList.toggle('on',i<p)});indietro.hidden=!storia.length;err.textContent='';
       avanti.firstChild.nodeValue=p===4?'Vedi il risultato ':'Avanti ';
-      if(focus){var i=f.querySelector('.domanda[data-passo="'+p+'"] input');if(i)i.focus()}}
+      if(focus){var i=f.querySelector('.domanda[data-passo="'+p+'"] .scelta:not([hidden]) input');if(i)i.focus()}}
     function prossimo(p){if(p===1)return val('lavoratori')==='si'?2:3;if(p===2)return 3;if(p===3)return aggiorna4()?4:0;return 0}
     /* "Nessuna di queste" esclude le altre risposte */
     f.addEventListener('change',function(e){var t=e.target;if(t.name!=='attivita')return;
@@ -262,7 +278,9 @@
       area.value=si?'sicurezza':at.indexOf('alimenti')>=0?'alimenti':at.indexOf('ambiente')>=0?'ambiente':'altro';
       if(persone)persone.value=si?val('quante'):'';
       msg.value=('Risultato del test sul sito:\n'+riepilogo.map(function(x){return '- '+x.t+': '+(x.fatto?'già presente, da verificare':'da fare o da verificare')}).join('\n')).slice(0,3000);
-      sez.scrollIntoView({behavior:ridotto?'auto':'smooth'});nome.focus({preventScroll:true})});
+      var mod=document.getElementById('modulo')||sez,nota=document.getElementById('nota-test');
+      if(nota){nota.textContent='';setTimeout(function(){nota.textContent='Abbiamo inserito il risultato del test nel messaggio: aggiungi nome ed email e invia la richiesta.'},50)}
+      mod.scrollIntoView({behavior:ridotto?'auto':'smooth',block:'start'});nome.focus({preventScroll:true})});
   })();
 
   /* I link con data-area preselezionano l'area nel modulo contatti della stessa pagina */

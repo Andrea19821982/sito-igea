@@ -12,7 +12,7 @@
 			</div>
 		</div>
 		<figure class="dea">
-			<?php igea_svg( 'dea' ); ?>
+			<?php igea_svg_differito( 'dea', 'Disegno della dea Igea, con il serpente che si disseta dalla coppa' ); ?>
 			<figcaption>Igea, figlia di Asclepio, dea della salute e dell'igiene</figcaption>
 		</figure>
 	</div>

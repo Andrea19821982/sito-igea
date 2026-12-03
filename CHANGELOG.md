@@ -1,5 +1,24 @@
 # Novità del tema IGEA
 
+## 0.5.1, 3 dicembre 2026
+
+Correzioni di priorità alta dalla revisione con cinque agenti (elenco completo nei file del progetto, `revisione/revisione-agenti-2026-12-03.md`).
+
+- **Sicurezza**
+  - Il filtro che toglie i codici WPBakery quando il plugin è spento lavora solo sul testo fra i tag. Prima la regex poteva attraversare attributi e tag e riattivare un gestore di eventi (per esempio `onmouseover`) già neutralizzato da WordPress: un autore o collaboratore poteva far partire uno script nell'anteprima dell'amministratore (XSS salvato).
+- **Telefono**
+  - Il pulsante "Preventivo" resta in testata, accanto a "Menu", per tutta la pagina. Il doppione dentro il menu è stato tolto.
+  - Il menu aperto scorre al suo interno quando lo schermo è basso (telefono in orizzontale, zoom): l'ultima voce si raggiunge.
+- **Test degli adempimenti**
+  - Alla domanda 4 il fuoco va sulla prima risposta visibile: prima finiva su una casella nascosta e lo screen reader non annunciava la domanda.
+  - Il link del risultato si chiama "Usa il risultato nel modulo", porta al modulo (non in cima ai Contatti) e una nota di stato dice che il messaggio è già scritto e mancano nome ed email.
+- **Velocità** (Lighthouse telefono simulato, home: da 92 a 96-97; HTML della home da 165 a 44 KB)
+  - Titolo e frase della hero visibili dal primo disegno: l'animazione li sposta ma non li nasconde. Prima Chrome misurava il logo come elemento più grande.
+  - Il disegno della dea si scarica dal file SVG solo quando la sezione si avvicina, con lo spazio già riservato. Senza JavaScript resta l'immagine.
+- **Guida**
+  - `docs/installazione.md`: compressione (brotli o gzip) e cache lunga di CSS, JS, font e immagini, con le righe per Apache e la verifica dal browser.
+- **Prove automatiche** (`strumenti/prova-sito.js`): pulsante in testata a metà pagina, dea caricata, nota e fuoco dopo il test, fuoco alla domanda 4, menu su schermo basso.
+
 ## 0.5.0, 13 novembre 2026
 
 Revisione completa del sito: pagine, codice, accessibilità, prestazioni e SEO.

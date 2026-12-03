@@ -159,11 +159,14 @@
   }
 
   /* La dea Igea si disegna tratto per tratto mentre la sezione entra in vista.
-     Il file SVG arriva solo quando la sezione si avvicina: stampato nella pagina pesava circa 120 KB. */
-  var deaPosto=document.querySelector('.dea-posto[data-svg]');
-  if(deaPosto){
+     Il file SVG arriva solo quando la sezione si avvicina: stampato nella pagina pesava circa 120 KB.
+     L'indirizzo NON si legge dalla pagina (un autore potrebbe inserire un segnaposto con un suo SVG):
+     si ricava dal tag di questo stesso script, che il filtro dei contenuti non lascia scrivere. */
+  var deaPosto=document.querySelector('.dea-posto'),questo=document.currentScript||document.querySelector('script[src*="/assets/js/igea.js"]'),
+    deaUrl=questo&&questo.src?questo.src.replace(/assets\/js\/igea\.js(\?ver=[\w.-]+)?$/,'assets/img/dea.svg$1'):'';
+  if(deaPosto&&/\/assets\/img\/dea\.svg(\?ver=[\w.-]+)?$/.test(deaUrl)){
     var deaCarica=function(){
-      fetch(deaPosto.getAttribute('data-svg'),{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+      fetch(deaUrl,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
         var svg=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;
         if(!svg||svg.nodeName!=='svg')return;
         svg=document.importNode(svg,true);deaPosto.replaceWith(svg);

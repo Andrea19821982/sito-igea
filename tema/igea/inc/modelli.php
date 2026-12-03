@@ -32,6 +32,7 @@ function igea_logo( string $alt, bool $differita = false ): void {
  * SVG del tema caricato dal browser solo quando la sezione si avvicina (assets/js/igea.js):
  * il disegno della dea pesa circa 120 KB e stampato in linea rallentava la home.
  * Lo spazio è riservato in anticipo; senza JavaScript resta l'immagine semplice.
+ * L'indirizzo del file non va nel segnaposto: il JS lo ricava dal proprio script (vedi igea.js).
  */
 function igea_svg_differito( string $nome, string $alt ): void {
 	$ammessi = [ 'dea' ];
@@ -40,7 +41,7 @@ function igea_svg_differito( string $nome, string $alt ): void {
 	}
 	$url = get_theme_file_uri( "assets/img/{$nome}.svg" ) . '?ver=' . rawurlencode( igea_versione_file( "assets/img/{$nome}.svg" ) );
 	printf(
-		'<div class="%1$s-posto" data-svg="%2$s" role="img" aria-label="%3$s"></div><noscript><img class="%1$s-svg" src="%2$s" alt="%3$s" width="436" height="1029"></noscript>',
+		'<div class="%1$s-posto" role="img" aria-label="%3$s"></div><noscript><img class="%1$s-svg" src="%2$s" alt="%3$s" width="436" height="1029"></noscript>',
 		esc_attr( $nome ),
 		esc_url( $url ),
 		esc_attr( $alt )

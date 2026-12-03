@@ -15,6 +15,7 @@ Correzioni di priorità alta dalla revisione con cinque agenti (elenco completo 
 - **Velocità** (Lighthouse telefono simulato, home: da 92 a 96-97; HTML della home da 165 a 44 KB)
   - Titolo e frase della hero visibili dal primo disegno: l'animazione li sposta ma non li nasconde. Prima Chrome misurava il logo come elemento più grande.
   - Il disegno della dea si scarica dal file SVG solo quando la sezione si avvicina, con lo spazio già riservato. Senza JavaScript resta l'immagine.
+    L'indirizzo del file non si legge dalla pagina ma dallo script del tema: un segnaposto inserito in un articolo non può caricare un SVG diverso (emerso dalla revisione di sicurezza).
 - **Guida**
   - `docs/installazione.md`: compressione (brotli o gzip) e cache lunga di CSS, JS, font e immagini, con le righe per Apache e la verifica dal browser.
 - **Prove automatiche** (`strumenti/prova-sito.js`): pulsante in testata a metà pagina, dea caricata, nota e fuoco dopo il test, fuoco alla domanda 4, menu su schermo basso.

@@ -7,7 +7,7 @@ $igea_accordo = igea_url_pagina( 'accordo' );
 <section class="blocco formazione" id="formazione" aria-labelledby="t-formazione">
 	<div class="wrap">
 		<div class="intesta rivela">
-			<div><span class="eyebrow">Formazione</span><h2 id="t-formazione">Corsi e scadenze, sotto controllo.</h2></div>
+			<div><h2 id="t-formazione">Corsi e scadenze, sotto controllo.</h2></div>
 			<?php if ( $igea_corsi ) : ?><a class="link-fr" href="<?php echo esc_url( $igea_corsi ); ?>">Tutti i corsi →</a><?php endif; ?>
 		</div>
 		<div class="formazione-griglia">

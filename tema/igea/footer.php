@@ -72,7 +72,6 @@ $igea_cookie  = igea_url_pagina( 'cookie' );
 			</span>
 			<button type="button" class="pausa" data-pausa>Pausa animazioni</button>
 		</div>
-		<div class="marchio" aria-hidden="true">IGEA</div>
 	</div>
 </footer>
 <?php wp_footer(); ?>

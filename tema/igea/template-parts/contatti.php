@@ -66,7 +66,6 @@ $igea_privacy = get_privacy_policy_url();
 	<svg class="onde basso" aria-hidden="true" viewBox="0 0 720 420"></svg>
 	<div class="wrap">
 		<div class="rivela">
-			<span class="eyebrow">Contatti</span>
 			<h2 id="t-contatti">Parliamo della tua <em>azienda.</em></h2>
 			<dl>
 				<?php foreach ( $igea_righe as [ $igea_etichetta, $igea_html ] ) : ?>

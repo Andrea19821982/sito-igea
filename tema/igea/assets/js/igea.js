@@ -138,7 +138,16 @@
 
   /* Header pieno dopo i primi pixel */
   var testata=document.getElementById('testata');
-  if(testata)alloScroll.push(function(){testata.classList.toggle('pieno',window.scrollY>40)});
+  /* Sul telefono la testata si nasconde scendendo e torna risalendo; mai con il menu aperto o il focus dentro. */
+  var ultimoY=window.scrollY,stretto=window.matchMedia('(max-width: 900px)');
+  if(testata){
+    alloScroll.push(function(){var y=window.scrollY,d=y-ultimoY;testata.classList.toggle('pieno',y>40);
+      if(Math.abs(d)>6){var nascondi=stretto.matches&&!ridotto&&d>0&&y>240&&!testata.contains(document.activeElement)&&!document.querySelector('#menu.aperto');testata.classList.toggle('nascosta',nascondi);ultimoY=y}});
+    testata.addEventListener('focusin',function(){testata.classList.remove('nascosta')});
+  }
+
+  /* Passaggio tra le pagine: con le animazioni in pausa si salta. */
+  window.addEventListener('pageswap',function(e){if(fermo&&e.viewTransition)e.viewTransition.skipTransition()});
 
   /* Servizi orizzontali: lo scorrimento verticale muove i pannelli di lato */
   var oriz=document.getElementById('oriz'),traccia=document.getElementById('traccia');
@@ -191,6 +200,8 @@
 
   /* Metodo: la linea si riempie e i passi si accendono man mano che si scorre */
   var linea=document.getElementById('linea');
+  /* Dove il CSS segue lo scorrimento da solo (animation-timeline) il JavaScript non serve. */
+  if(linea&&!ridotto&&window.CSS&&CSS.supports('animation-timeline','view()'))linea=null;
   if(linea){
     var passi=linea.querySelectorAll('.passo');
     alloScroll.push(function(){var b=linea.getBoundingClientRect(),h=window.innerHeight,p=ridotto?1:limita((h*0.6-b.top)/b.height,0,1);linea.style.setProperty('--p',p.toFixed(3));

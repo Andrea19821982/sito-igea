@@ -9,7 +9,7 @@ $igea_tutti   = igea_url_pagina( 'servizi' );
 <section class="blocco" id="servizi" aria-labelledby="t-servizi">
 	<div class="wrap">
 		<div class="intesta rivela">
-			<div><span class="eyebrow">Servizi</span><h2 id="t-servizi">Quattro aree. Una sola regia sugli adempimenti.</h2></div>
+			<div><h2 id="t-servizi">Quattro aree. Una sola regia sugli adempimenti.</h2></div>
 			<?php if ( $igea_tutti ) : ?><a class="link-fr" href="<?php echo esc_url( $igea_tutti ); ?>">Tutti i servizi →</a><?php endif; ?>
 		</div>
 		<div class="cifre rivela">
@@ -39,9 +39,9 @@ $igea_tutti   = igea_url_pagina( 'servizi' );
 								<?php foreach ( $igea_s['etichette'] as $igea_e ) : ?><li><?php echo esc_html( $igea_e ); ?></li><?php endforeach; ?>
 							</ul>
 							<?php if ( $igea_url ) : ?>
-								<a class="link-fr" href="<?php echo esc_url( $igea_url ); ?>">Scopri il servizio<span class="vh">: <?php echo esc_html( $igea_s['titolo'] ); ?></span> →</a>
+								<a class="link-fr" href="<?php echo esc_url( $igea_url ); ?>">Scopri il servizio<span class="vh">: <?php echo esc_html( $igea_s['titolo'] ); ?></span> <span class="fr" aria-hidden="true">→</span></a>
 							<?php else : ?>
-								<a class="link-fr" href="#contatti" data-area="<?php echo esc_attr( $igea_chiave ); ?>">Chiedi informazioni<span class="vh">: <?php echo esc_html( $igea_s['titolo'] ); ?></span> →</a>
+								<a class="link-fr" href="#contatti" data-area="<?php echo esc_attr( $igea_chiave ); ?>">Chiedi informazioni<span class="vh">: <?php echo esc_html( $igea_s['titolo'] ); ?></span> <span class="fr" aria-hidden="true">→</span></a>
 							<?php endif; ?>
 						</div>
 					</article>

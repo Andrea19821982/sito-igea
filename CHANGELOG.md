@@ -1,5 +1,25 @@
 # Novità del tema IGEA
 
+## 0.5.3, 23 dicembre 2026
+
+Ritocchi grafici approvati da Andrea dopo l'anteprima prima e dopo, più sei ritocchi di stile e animazione. Palette e caratteri invariati.
+
+- **Grafica**
+  - Tolti gli occhielli che ripetevano il titolo (Servizi, Formazione, Contatti); titoli di sezione a peso 700 invece di 800.
+  - Formazione a tutta larghezza: testo su due colonne, tabella sotto.
+  - Telefono, prima schermata: scritta in alto su una riga, niente sfera di punti, niente "Pausa animazioni" (resta nel piè di pagina), altezza naturale.
+  - Metodo: i titoli dei passi non partono più grigi.
+  - Piè di pagina senza la grande scritta "IGEA" a contorno.
+  - Menu del telefono con fondo pieno, velo sulla pagina e dissolvenza.
+- **Animazioni** (tutte spente con "Pausa animazioni" o con "riduci movimento" del sistema)
+  - Passaggio tra le pagine in dissolvenza, con il titolo che si sposta al suo posto (View Transitions; chi non le supporta apre la pagina normalmente).
+  - Testata che si riduce scorrendo; sul telefono si nasconde scendendo e torna risalendo.
+  - Schede dei servizi: al passaggio del mouse la foto si avvicina e la freccia avanza.
+  - Un solo ritmo: stessa curva e due durate (`--curva`, `--veloce`, `--lento`) per comparse, pulsanti, link e campi.
+  - Modulo: etichetta del campo attivo evidenziata, conferma d'invio che compare con la spunta.
+  - Metodo: dove il browser lo supporta, linea e passi seguono lo scorrimento in CSS (`animation-timeline`), senza JavaScript.
+- Logo in SVG rinviato: serve il file vettoriale del logo (IGEA_LOGOTYPE.eps), non presente nel progetto.
+
 ## 0.5.2, 23 dicembre 2026
 
 Formazione aggiornata all'Accordo Stato-Regioni n. 59/CSR del 17 aprile 2025, dopo una ricerca sul web (`revisione/ricerca-web-2026-12-23.md` nei file del progetto). Tutte le cifre restano marcate DA VALIDARE fino al controllo di un tecnico IGEA.

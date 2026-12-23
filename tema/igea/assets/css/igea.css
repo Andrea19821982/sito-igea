@@ -257,6 +257,12 @@ section.blocco{padding-block:clamp(72px,10vw,128px)}
 .tabella thead th{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--grigio);font-weight:600}
 .tabella tbody th{font-weight:600;color:var(--inchiostro)}
 .tabella td:last-child{color:var(--grigio);font-size:.88rem}
+.tabella .etichetta{display:none}
+/* Pagina sull'Accordo Stato-Regioni 2025 */
+.accordo .in-breve{background:var(--carta);border:1px solid var(--linea);border-left:4px solid var(--verde-medio);border-radius:14px;padding:18px 22px;margin-block:0 1.8em}
+.accordo .in-breve h2{margin-top:0;font-size:1.15rem}
+.accordo .in-breve ul{margin:.6em 0 0;padding-left:1.2em}
+.accordo .passi-accordo li{margin-block:.35em}
 
 /* News */
 .news{background:var(--bianco)}
@@ -438,6 +444,9 @@ textarea{min-height:130px;resize:vertical}
 .prosa>h2:first-child,.prosa>h3:first-child{margin-top:0}
 .prosa a{color:var(--blu);text-decoration-color:var(--verde-vivo);text-decoration-thickness:2px;text-underline-offset:3px}
 .prosa a:hover{text-decoration-color:var(--blu)}
+.prosa a.btn{text-decoration:none}
+.prosa a.btn-pieno{color:#fff}
+.prosa .link-fr{white-space:normal}
 .prosa ul,.prosa ol{padding-left:1.3em}
 .prosa li{margin-bottom:.35em}
 .prosa li::marker{color:var(--verde-medio)}
@@ -564,6 +573,7 @@ a.page-numbers:hover{border-color:var(--blu)}
   .tabella tbody tr{padding:13px 18px;border-top:1px solid var(--linea)}
   .tabella tbody th,.tabella tbody td{padding:0;border:0}
   .tabella tbody td{margin-top:2px}
+  .tabella .etichetta{display:inline;color:var(--grigio)}
 }
 
 /* Stampa: solo il contenuto, nero su bianco, senza animazioni, decorazioni, menu e moduli */

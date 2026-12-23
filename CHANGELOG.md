@@ -1,5 +1,16 @@
 # Novità del tema IGEA
 
+## 0.5.2, 23 dicembre 2026
+
+Formazione aggiornata all'Accordo Stato-Regioni n. 59/CSR del 17 aprile 2025, dopo una ricerca sul web (`revisione/ricerca-web-2026-12-23.md` nei file del progetto). Tutte le cifre restano marcate DA VALIDARE fino al controllo di un tecnico IGEA.
+
+- **Tabella della formazione**: quattro colonne (figura, corso, aggiornamento, riferimento) con le ore. Nuove righe: datore di lavoro (16 ore, nuovo obbligo), datore di lavoro che fa da RSPP, RSPP, ASPP. Preposti a 12 ore e dirigenti a 12. In home la versione breve con le cinque figure presenti in quasi ogni azienda; sul telefono ogni dato ha la sua etichetta.
+- **Nuova pagina "Accordo Stato-Regioni 2025: cosa cambia"**: in breve, datore di lavoro (scadenza maggio 2027), preposti e dirigenti, modalità dei corsi, verifica dell'efficacia, cosa fare adesso, tabella completa. Il testo è nel tema (`template-parts/accordo-2025.php`): basta creare in WordPress la sottopagina di Formazione con slug `accordo-stato-regioni-2025`, oppure collegarla in Personalizza > Pagine collegate.
+- **Home e pagina Formazione**: una frase sulla novità per i datori di lavoro e il link alla nuova pagina, solo se esiste.
+- **Pagine collegate**: il ripiego per slug trova anche le sottopagine.
+- **Pulsanti dentro il testo delle pagine**: scritta bianca (prima prendevano il colore dei link e sparivano).
+- **Prove automatiche**: tabella breve in home, pagina sull'Accordo con tabella completa e pulsante leggibile.
+
 ## 0.5.1, 3 dicembre 2026
 
 Correzioni di priorità alta dalla revisione con cinque agenti (elenco completo nei file del progetto, `revisione/revisione-agenti-2026-12-03.md`).

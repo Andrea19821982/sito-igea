@@ -39,6 +39,7 @@ function igea_pagine_campi(): array {
 		'alimenti'   => [ 'Servizio: Igiene degli alimenti', '' ],
 		'medicina'   => [ 'Servizio: Medicina del lavoro', '' ],
 		'formazione' => [ 'Pagina Formazione (con la tabella delle scadenze)', 'formazione' ],
+		'accordo'    => [ 'Pagina "Accordo Stato-Regioni 2025: cosa cambia" (testo e tabella dal tema)', 'accordo-stato-regioni-2025' ],
 		'cookie'     => [ 'Cookie policy', 'cookie-policy' ],
 	];
 }
@@ -77,6 +78,11 @@ function igea_id_pagina( string $chiave ): int {
 		$id   = 0;
 		$slug = igea_pagine_campi()[ $chiave ][1] ?? '';
 		$p    = '' !== $slug ? get_page_by_path( $slug ) : null;
+		if ( ! $p && '' !== $slug ) {
+			// Anche come sottopagina (es. Formazione > Accordo): get_page_by_path vuole il percorso intero.
+			$trovate = get_posts( [ 'post_type' => 'page', 'name' => $slug, 'post_status' => 'publish', 'numberposts' => 1, 'no_found_rows' => true ] );
+			$p       = $trovate[0] ?? null;
+		}
 		if ( $p && 'publish' === $p->post_status ) {
 			$id = (int) $p->ID;
 		}
@@ -89,7 +95,7 @@ function igea_url_pagina( string $chiave ): string {
 	return $id ? (string) get_permalink( $id ) : '';
 }
 
-/** Che ruolo ha questa pagina nel sito: 'contatti', 'formazione', un servizio, 'cookie' o ''. */
+/** Che ruolo ha questa pagina nel sito: 'contatti', 'formazione', 'accordo', un servizio, 'cookie' o ''. */
 function igea_tipo_pagina( int $id ): string {
 	foreach ( array_keys( igea_pagine_campi() ) as $chiave ) {
 		if ( $id && igea_id_pagina( $chiave ) === $id ) {

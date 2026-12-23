@@ -84,7 +84,7 @@ function igea_controllo_pagine(): array {
 	$azione = [ admin_url( 'customize.php?autofocus[section]=igea_pagine' ), 'Apri Personalizza > Pagine collegate' ];
 	return $mancano
 		? igea_controllo( 'igea_pagine', 'Pagine non ancora collegate al tema', 'recommended', 'Finché non sono collegate, i link portano alle sezioni della home invece che alle pagine esistenti.', $mancano, $azione )
-		: igea_controllo( 'igea_pagine', 'Pagine collegate al tema', 'good', 'Contatti, servizi, Formazione e Cookie policy puntano alle pagine esistenti.', [], $azione );
+		: igea_controllo( 'igea_pagine', 'Pagine collegate al tema', 'good', 'Contatti, servizi, Formazione, Accordo 2025 e Cookie policy puntano alle pagine esistenti.', [], $azione );
 }
 
 function igea_controllo_dati(): array {

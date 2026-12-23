@@ -1,7 +1,8 @@
 <?php
 /**
  * Pagine: servizi, formazione, contatti, privacy, cookie e ogni altra pagina.
- * La pagina con tutti i servizi mostra da sola le quattro schede; quella della formazione la tabella delle scadenze.
+ * La pagina con tutti i servizi mostra da sola le quattro schede; quella della formazione la tabella delle scadenze;
+ * quella sull'Accordo Stato-Regioni 2025 la spiegazione per il datore di lavoro (template-parts/accordo-2025.php).
  * Il ruolo della pagina si sceglie in Aspetto > Personalizza > Pagine collegate:
  * gli indirizzi delle pagine esistenti non cambiano.
  */
@@ -19,8 +20,8 @@ while ( have_posts() ) :
 
 	get_template_part( 'template-parts/testata-pagina', null, [
 		'titolo'  => get_the_title(),
-		'eyebrow' => $igea_servizio ? $igea_servizio['norma'] : '',
-		'lead'    => has_excerpt() ? get_the_excerpt() : '',
+		'eyebrow' => $igea_servizio ? $igea_servizio['norma'] : ( 'accordo' === $igea_tipo ? 'Formazione' : '' ),
+		'lead'    => has_excerpt() ? get_the_excerpt() : ( 'accordo' === $igea_tipo ? 'Nuovi corsi obbligatori per i datori di lavoro, più ore per i preposti, verifica dell’efficacia: cosa fare in azienda.' : '' ),
 	] );
 
 	if ( 'contatti' === $igea_tipo ) :
@@ -41,6 +42,12 @@ while ( have_posts() ) :
 						wp_link_pages();
 						if ( 'formazione' === $igea_tipo ) {
 							get_template_part( 'template-parts/formazione-tabella' );
+							$igea_accordo = igea_url_pagina( 'accordo' );
+							if ( $igea_accordo ) {
+								echo '<p><a class="link-fr" href="' . esc_url( $igea_accordo ) . '">Cosa cambia con l’Accordo Stato-Regioni 2025 <span aria-hidden="true">→</span></a></p>';
+							}
+						} elseif ( 'accordo' === $igea_tipo ) {
+							get_template_part( 'template-parts/accordo-2025' );
 						}
 						?>
 					</div>
@@ -50,7 +57,7 @@ while ( have_posts() ) :
 					get_template_part( 'template-parts/servizi-schede' );
 				} elseif ( ! $igea_legale ) {
 					get_template_part( 'template-parts/lato', null, [
-						'area'    => $igea_servizio || 'formazione' === $igea_tipo ? $igea_tipo : '',
+						'area'    => $igea_servizio || 'formazione' === $igea_tipo ? $igea_tipo : ( 'accordo' === $igea_tipo ? 'formazione' : '' ),
 						'servizi' => $igea_servizio || 'servizi' === $igea_tipo,
 					] );
 				}

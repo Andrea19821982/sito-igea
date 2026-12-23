@@ -203,6 +203,23 @@ async function provaHome(browser) {
 	await ctx2.close();
 }
 
+// Formazione: tabella breve in home, tabella completa e pagina sull'Accordo 2025 se esiste.
+async function provaFormazione(browser) {
+	const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+	const page = await ctx.newPage();
+	await page.goto(base + '/', { waitUntil: 'load' });
+	const home = await page.evaluate(() => ({ righe: document.querySelectorAll('#formazione .tabella tbody tr').length, colonne: document.querySelectorAll('#formazione .tabella thead th').length, accordo: (document.querySelector('#formazione a[href*="accordo"]') || {}).href || '' }));
+	if (home.righe) home.colonne === 4 && home.righe <= 6 ? ok(`home: tabella della formazione breve (${home.righe} righe, 4 colonne)`) : ko(`home: tabella della formazione ${home.righe} righe, ${home.colonne} colonne`);
+	if (home.accordo) {
+		await page.goto(home.accordo, { waitUntil: 'load' });
+		const a = await page.evaluate(() => ({ h1: (document.querySelector('h1') || {}).textContent || '', righe: document.querySelectorAll('.accordo .tabella tbody tr').length, btn: (() => { const b = document.querySelector('.accordo a.btn-pieno'); if (!b) return ''; const s = getComputedStyle(b); return s.color + '|' + s.backgroundColor; })() }));
+		/Accordo/.test(a.h1) && a.righe >= 10 && a.btn && a.btn.split('|')[0] !== a.btn.split('|')[1] ? ok(`pagina sull'Accordo 2025: testo, tabella completa (${a.righe} righe) e pulsante leggibile`) : ko(`pagina sull'Accordo 2025: ${JSON.stringify(a)}`);
+	} else {
+		avviso('pagina "Accordo Stato-Regioni 2025" non collegata: link non mostrato in home');
+	}
+	await ctx.close();
+}
+
 async function provaModulo(browser) {
 	const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
 	const page = await ctx.newPage();
@@ -247,6 +264,7 @@ async function provaModulo(browser) {
 		await ctx.close();
 	}
 	await provaHome(browser);
+	await provaFormazione(browser);
 	await provaModulo(browser);
 	await browser.close();
 	console.log(errori ? `Errori: ${errori}, avvisi: ${avvisi}` : `Tutto bene (avvisi: ${avvisi}).`);

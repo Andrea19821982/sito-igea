@@ -15,7 +15,8 @@ In staging ciascuna compare come segnaposto giallo; in produzione sparisce, quin
 
 - [ ] Modelli D.Lgs. 231/2001, SA 8000 e Seveso: IGEA li offre ancora? (riga "Anche:" sotto i servizi)
 - [ ] Regole del test "Quali adempimenti ti riguardano?": da validare con un tecnico IGEA (`tema/igea/assets/js/igea.js`, funzione `risultato`).
-- [ ] Tabella della formazione: da validare sull'Accordo Stato-Regioni del 17 aprile 2025; alimentaristi, norma regionale del Lazio.
+- [ ] Tabella della formazione (`template-parts/formazione-tabella.php`): ore dei corsi e degli aggiornamenti, da validare sull'Accordo Stato-Regioni n. 59/CSR del 17 aprile 2025; alimentaristi, norma regionale del Lazio. In home compare la versione breve (datore di lavoro, preposti, lavoratori, antincendio, primo soccorso).
+- [ ] Pagina "Accordo Stato-Regioni 2025: cosa cambia" (`template-parts/accordo-2025.php`): testo da validare, in particolare la scadenza di maggio 2027 per i datori di lavoro, l'esonero di chi ha il corso da dirigente e le regole su videoconferenza ed e-learning. Va creata in WordPress come sottopagina di Formazione (slug `accordo-stato-regioni-2025`) e collegata in Personalizza > Pagine collegate. Anche la frase sull'Accordo nella sezione Formazione della home (`template-parts/home/formazione.php`).
 - [ ] Formazione: modalità (aula, videoconferenza, e-learning) e catalogo attuale da migrare (23 corsi in 6 categorie di LearnPress), con i redirect dei vecchi indirizzi.
 - [ ] Pagine servizio: quale pagina esistente corrisponde a ciascuna delle quattro aree (Aspetto > Personalizza > Pagine collegate).
 

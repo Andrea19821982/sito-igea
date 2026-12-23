@@ -1,5 +1,13 @@
 # Novità del tema IGEA
 
+## 0.5.4, 23 dicembre 2026
+
+Controllo legale del sito (rapporto in `revisione/controllo-legale-2026-12-23.md` nei file del progetto).
+
+- **Dati societari obbligatori (art. 2250 c.c.)**: nuovi campi in Personalizza > Dati aziendali per ufficio e numero del Registro delle imprese e per l'unico socio; il capitale è quello versato. Compaiono nel piè di pagina; in staging un segnaposto se mancano.
+- **Salute del sito**: se mancano sede, registro, capitale o unico socio il controllo dei dati aziendali diventa critico.
+- **Pagina sull'Accordo 2025**: avvertenza finale con la data di aggiornamento; le informazioni non sostituiscono il testo ufficiale né una consulenza.
+
 ## 0.5.3, 23 dicembre 2026
 
 Ritocchi grafici approvati da Andrea dopo l'anteprima prima e dopo, più sei ritocchi di stile e animazione. Palette e caratteri invariati.

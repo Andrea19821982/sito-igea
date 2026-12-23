@@ -7,8 +7,10 @@ In staging ciascuna compare come segnaposto giallo; in produzione sparisce, quin
 - [ ] Telefono
 - [ ] Email per i contatti
 - [ ] PEC
+- [ ] Ufficio e numero di iscrizione al Registro delle imprese (art. 2250 c.c.)
 - [ ] Numero REA
-- [ ] Capitale sociale
+- [ ] Capitale sociale effettivamente versato, dall'ultimo bilancio (art. 2250 c.c.)
+- [ ] Società con unico socio: sì o no (art. 2250 c.c.)
 - [ ] Tempi di risposta alle richieste ("Ti rispondiamo entro …")
 
 ## Testi e contenuti
@@ -25,6 +27,9 @@ In staging ciascuna compare come segnaposto giallo; in produzione sparisce, quin
 - [ ] Testo dell'informativa privacy e della cookie policy, dal consulente privacy.
 - [ ] Base giuridica della casella "Ho letto l'informativa privacy" (art. 6.1.b GDPR): conferma del consulente.
 - [ ] Durata di conservazione del registro della presa visione (`IGEA_CF_CONSERVAZIONE`, oggi 24 mesi).
+- [ ] Contratti da responsabile del trattamento (art. 28 GDPR) con hosting e servizio email; trasferimenti fuori UE se il servizio email è extra UE.
+- [ ] Elenco dei plugin attivi sul sito attuale (LearnPress, WPBakery, statistiche, mappe, video, reCAPTCHA): ognuno può aggiungere cookie o richieste esterne e cambiare la cookie policy.
+- [ ] Cifre della sezione Servizi (4 aree, 12 norme e standard, 1 referente unico): verificare che siano vere.
 - [ ] D14: licenza delle fotografie di stock usate nei servizi. Senza ricevuta: riacquisto o altre immagini.
 
 ## Tecnico

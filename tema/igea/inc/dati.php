@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Campi dei dati aziendali: chiave => [etichetta, valore iniziale, tipo].
+ * Sede, registro delle imprese, capitale versato e unico socio sono obbligatori sul sito (art. 2250 c.c., commi 1, 2, 4 e 7).
  * I valori iniziali sono quelli già pubblicati sul sito attuale.
  */
 function igea_dati_campi(): array {
@@ -20,8 +21,10 @@ function igea_dati_campi(): array {
 		'citta'           => [ 'Città', 'Roma', 'text' ],
 		'provincia'       => [ 'Sigla della provincia', 'RM', 'text' ],
 		'piva'            => [ 'Partita IVA', '13227571000', 'text' ],
+		'registro'        => [ 'Ufficio e numero di iscrizione al Registro delle imprese (es. Registro Imprese di Roma n. …)', '', 'text' ],
 		'rea'             => [ 'Numero REA (es. RM-1234567)', '', 'text' ],
-		'capitale'        => [ 'Capitale sociale (es. 10.000 € i.v.)', '', 'text' ],
+		'capitale'        => [ "Capitale sociale effettivamente versato, dall'ultimo bilancio (es. 10.000 € i.v.)", '', 'text' ],
+		'socio_unico'     => [ 'Società con unico socio?', '', 'socio' ],
 		'telefono'        => [ 'Telefono', '', 'tel' ],
 		'email'           => [ 'Email per i contatti', '', 'email' ],
 		'pec'             => [ 'PEC', '', 'email' ],
@@ -117,11 +120,17 @@ add_action( 'customize_register', static function ( WP_Customize_Manager $c ): v
 			'capability'        => 'edit_theme_options',
 			'sanitize_callback' => match ( $tipo ) {
 				'email' => 'sanitize_email',
+				'socio' => static fn( $v ) => in_array( $v, [ 'si', 'no' ], true ) ? $v : '',
 				'tel'   => static fn( $v ) => mb_substr( (string) preg_replace( '/[^0-9+ ().\-]/', '', (string) $v ), 0, 30 ),
 				default => static fn( $v ) => mb_substr( sanitize_text_field( (string) $v ), 0, 120 ),
 			},
 		] );
-		$c->add_control( 'igea_' . $chiave, [ 'label' => $etichetta, 'section' => 'igea_dati', 'type' => $tipo ] );
+		$c->add_control(
+			'igea_' . $chiave,
+			'socio' === $tipo
+				? [ 'label' => $etichetta, 'section' => 'igea_dati', 'type' => 'select', 'choices' => [ '' => 'Da indicare', 'no' => 'No, più soci', 'si' => 'Sì, unico socio' ] ]
+				: [ 'label' => $etichetta, 'section' => 'igea_dati', 'type' => $tipo ]
+		);
 	}
 
 	$c->add_section( 'igea_pagine', [

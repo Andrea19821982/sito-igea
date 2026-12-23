@@ -98,6 +98,16 @@ function igea_controllo_dati(): array {
 		}
 	}
 	$azione = [ admin_url( 'customize.php?autofocus[section]=igea_dati' ), 'Apri Personalizza > Dati aziendali' ];
+	// Dati che l'art. 2250 c.c. impone di pubblicare sul sito della società.
+	$obbligo = [];
+	foreach ( [ 'ragione_sociale', 'via', 'citta', 'registro', 'capitale', 'socio_unico' ] as $chiave ) {
+		if ( isset( igea_dati_campi()[ $chiave ] ) && '' === igea_dato( $chiave ) ) {
+			$obbligo[] = esc_html( igea_dati_campi()[ $chiave ][0] );
+		}
+	}
+	if ( $obbligo ) {
+		return igea_controllo( 'igea_dati', 'Dati societari obbligatori mancanti', 'critical', "L'art. 2250 del codice civile chiede di pubblicare sul sito sede, ufficio e numero del Registro delle imprese, capitale versato e se la società ha un unico socio. Mancano:", $obbligo, $azione );
+	}
 	return $vuoti
 		? igea_controllo( 'igea_dati', 'Dati aziendali da completare', 'recommended', 'Questi campi sono vuoti: sul sito pubblico non compaiono, in staging mostrano un segnaposto giallo. Vanno compilati solo con dati confermati.', $vuoti, $azione )
 		: igea_controllo( 'igea_dati', 'Dati aziendali completi', 'good', 'Tutti i campi di Personalizza > Dati aziendali sono compilati.', [], $azione );

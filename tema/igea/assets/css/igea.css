@@ -648,3 +648,4 @@ input,select,textarea{transition:border-color var(--veloce) var(--curva),box-sha
 }
 @keyframes riempi{to{transform:scaleY(1)}}
 @keyframes accendi{to{border-color:var(--verde-medio);background:var(--verde-medio);box-shadow:0 0 0 6px rgba(79,157,105,.15)}}
+.prosa .nota-legale{font-size:.9rem;color:var(--grigio);border-top:1px solid var(--linea);padding-top:16px;margin-top:32px}

@@ -54,4 +54,5 @@ $igea_contatti = igea_url_contatti( 'formazione' );
 
 	<h2>Durata dei corsi e degli aggiornamenti</h2>
 	<?php get_template_part( 'template-parts/formazione-tabella' ); ?>
+	<p class="nota-legale">Informazioni di carattere generale, aggiornate al 23 dicembre 2026. Non sostituiscono il testo ufficiale dell'Accordo né una consulenza sul caso specifico: le regole possono cambiare con nuove norme o con le indicazioni delle Regioni.</p>
 </div>

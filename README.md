@@ -2,7 +2,7 @@
 
 Nuovo tema WordPress di [igeagroup.it](https://www.igeagroup.it), costruito dal prototipo approvato da Andrea il 4 ottobre 2026.
 
-- **Tema** `tema/igea/`: home con sfera interattiva, servizi in scorrimento orizzontale, test "Quali adempimenti ti riguardano?", metodo, tabella della formazione, chi siamo, news e contatti; pagine interne, articoli, archivio, ricerca e 404.
+- **Tema** `tema/igea/`: home con sfera interattiva, servizi che si aprono al tocco, azienda da accendere, test "Quali adempimenti ti riguardano?", metodo, formazione con calcolo delle scadenze, chi siamo, news e contatti; pagine interne, articoli, archivio, ricerca e 404.
 - **mu-plugin** `mu-plugins/`:
   - `igea-contatti.php`: modulo contatti con antispam senza CAPTCHA, SMTP autenticato e registro della presa visione dell'informativa;
   - `igea-fonti.php`: riquadro "Dalle fonti ufficiali" con i feed di INAIL e Ministero del Lavoro;

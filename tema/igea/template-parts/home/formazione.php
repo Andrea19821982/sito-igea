@@ -15,8 +15,9 @@ $igea_accordo = igea_url_pagina( 'accordo' );
 				<p>Corsi per lavoratori, preposti, dirigenti, datori di lavoro e addetti alle emergenze. Nella tabella, quante ore servono e ogni quanto si aggiorna la formazione delle figure presenti in quasi ogni azienda.</p>
 				<p><strong>Dal 24 maggio 2025</strong> anche il datore di lavoro deve fare un corso di almeno 16 ore, da completare entro maggio 2027, e i preposti si aggiornano ogni 2 anni.<?php if ( $igea_accordo ) : ?> <a href="<?php echo esc_url( $igea_accordo ); ?>">Cosa cambia con l’Accordo Stato-Regioni 2025</a>.<?php endif; ?></p>
 				<?php if ( igea_mostra_segnaposto() ) : ?><p><?php echo igea_dc( 'DA CONFERMARE: modalità (aula, videoconferenza, e-learning) e catalogo del sito attuale da migrare, 23 corsi in 6 categorie' ); // phpcs:ignore ?></p><?php endif; ?>
-				<a class="btn btn-pieno" href="#contatti" data-area="formazione">Chiedi le prossime date <span class="fr" aria-hidden="true">→</span></a>
+				<noscript><a class="btn btn-pieno" href="#contatti">Chiedi le prossime date <span class="fr" aria-hidden="true">→</span></a></noscript>
 			</div>
+			<?php get_template_part( 'template-parts/formazione-scadenza', null, [ 'livello' => 3 ] ); ?>
 			<?php get_template_part( 'template-parts/formazione-tabella', null, [ 'breve' => true ] ); ?>
 		</div>
 	</div>

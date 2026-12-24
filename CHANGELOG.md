@@ -1,5 +1,18 @@
 # Novità del tema IGEA
 
+## 0.6.0, 24 dicembre 2026
+
+Grafica più interattiva, dopo una ricerca sul web (`revisione/ricerca-interattivita-2026-12-24.md` nei file del progetto). Gli elementi rispondono al visitatore e lo portano al modulo con la richiesta già scritta. Nessuna libreria aggiunta.
+
+- **"Accendi la tua azienda"** (nuova sezione della home, `template-parts/home/azienda.php`): un edificio con sette ambienti. Chi li tocca vede cosa va tenuto d'occhio e quali aree servono; può proseguire con il test, che riceve la scelta, o con il preventivo. Testi in `inc/ambienti.php`.
+- **"Quando scade il corso?"** (`template-parts/formazione-scadenza.php`, home e pagina Formazione): figura, mese e anno dell'ultimo corso, e si vede entro quando aggiornarlo. Cursore e menu sono allineati, così si usa anche senza trascinare. Per i preposti applica la regola transitoria (maggio 2026 o maggio 2027). Non salva e non invia nulla.
+- **Servizi**: quattro foto affiancate che si aprono, in verticale sul telefono. Sostituiscono lo scorrimento orizzontale, che cambiava direzione alla rotella e nascondeva le aree; tolto anche il pannello blu con l'invito.
+- **Una sola fonte per la formazione**: tabella e calcolo leggono `inc/formazione.php`.
+- **Modulo**: ogni strumento sostituisce solo il proprio testo; quello scritto a mano resta.
+- **Pagina sull'Accordo 2025**: aggiunte le scadenze transitorie dei preposti.
+- **Accessibilità**: tutto si usa con tocco e tastiera; senza JavaScript i testi restano leggibili; movimenti spenti con "Pausa animazioni" o "riduci movimento".
+- **Prove automatiche**: controlli sugli elementi interattivi e sugli id ripetuti.
+
 ## 0.5.4, 23 dicembre 2026
 
 Controllo legale del sito (rapporto in `revisione/controllo-legale-2026-12-23.md` nei file del progetto).

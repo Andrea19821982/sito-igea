@@ -1,7 +1,7 @@
 <?php
 /**
  * Pagine: servizi, formazione, contatti, privacy, cookie e ogni altra pagina.
- * La pagina con tutti i servizi mostra da sola le quattro schede; quella della formazione la tabella delle scadenze;
+ * La pagina con tutti i servizi mostra da sola le quattro schede; quella della formazione il calcolo della scadenza e la tabella;
  * quella sull'Accordo Stato-Regioni 2025 la spiegazione per il datore di lavoro (template-parts/accordo-2025.php).
  * Il ruolo della pagina si sceglie in Aspetto > Personalizza > Pagine collegate:
  * gli indirizzi delle pagine esistenti non cambiano.
@@ -41,6 +41,7 @@ while ( have_posts() ) :
 						the_content();
 						wp_link_pages();
 						if ( 'formazione' === $igea_tipo ) {
+							get_template_part( 'template-parts/formazione-scadenza', null, [ 'livello' => 2 ] );
 							get_template_part( 'template-parts/formazione-tabella' );
 							$igea_accordo = igea_url_pagina( 'accordo' );
 							if ( $igea_accordo ) {

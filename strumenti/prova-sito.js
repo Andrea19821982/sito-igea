@@ -7,7 +7,7 @@
  * Cosa controlla, su desktop (1440 px) e su telefono (390 px):
  *  - ogni pagina collegata da menu e piè di pagina, più una ricerca e un indirizzo inesistente (404);
  *  - nessun errore JavaScript e nessuna violazione della Content Security Policy;
- *  - nessuno scorrimento orizzontale, un solo titolo h1, nessuna immagine senza testo alternativo;
+ *  - nessuno scorrimento orizzontale, un solo titolo h1, nessun id ripetuto, nessuna immagine senza testo alternativo;
  *  - dati strutturati validi e immagine dell'anteprima social raggiungibile;
  *  - accessibilità con axe-core, se installato (npm install --prefix strumenti axe-core);
  *  - home: menu del telefono, test "Quali adempimenti ti riguardano?", controlli del modulo contatti.
@@ -80,6 +80,7 @@ async function provaPagina(ctx, voce, schermo) {
 	const dati = await page.evaluate(() => ({
 		largo: document.documentElement.scrollWidth - window.innerWidth,
 		h1: document.querySelectorAll('h1').length,
+		idDoppi: [...new Set([...document.querySelectorAll('[id]')].map(e => e.id).filter((x, i, t) => t.indexOf(x) !== i))].slice(0, 5),
 		senzaAlt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.currentSrc || i.src).slice(0, 3),
 		lingua: document.documentElement.lang,
 		// Elementi che escono dal bordo destro: tabelle, schede, percorso e pulsanti del menu.
@@ -103,6 +104,7 @@ async function provaPagina(ctx, voce, schermo) {
 	if (dati.fuori.length) problemi.push('elementi più larghi dello schermo: ' + dati.fuori.join(', '));
 	if (dati.descrizione !== undefined && (dati.descrizione.trim() === '' || dati.descrizione.length > 160)) problemi.push(`descrizione per i motori di ricerca vuota o troppo lunga (${dati.descrizione.length} caratteri)`);
 	if (dati.h1 !== 1) problemi.push(`titoli h1: ${dati.h1} (deve essercene uno)`);
+	if (dati.idDoppi.length) problemi.push('id ripetuti: ' + dati.idDoppi.join(', '));
 	if (dati.senzaAlt.length) problemi.push('immagini senza alt: ' + dati.senzaAlt.join(', '));
 	if (schermo === 'desktop' && !/^it\b/i.test(dati.lingua)) avviso(`${voce.p}: lingua della pagina "${dati.lingua}" (in produzione deve essere italiano)`);
 	if (fileAxe) {
@@ -220,6 +222,74 @@ async function provaFormazione(browser) {
 	await ctx.close();
 }
 
+// Elementi interattivi della home: servizi, azienda da accendere, scadenza dei corsi. Con il tocco e con la tastiera.
+async function provaInterattivi(browser) {
+	const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+	const page = await ctx.newPage();
+	await page.goto(base + '/', { waitUntil: 'load' });
+	if (!(await page.locator('#fis').count())) { avviso('elementi interattivi non presenti in home'); await ctx.close(); return; }
+
+	// Servizi: quattro titoli sempre visibili, una sola area aperta, link raggiungibile.
+	const terza = page.locator('.fis-voce').nth(2);
+	await terza.scrollIntoViewIfNeeded();
+	await terza.tap({ position: { x: 24, y: 24 } });
+	await page.locator('.fis-voce h3 button').nth(3).focus();
+	const dopoTocco = await page.evaluate(() => [...document.querySelectorAll('.fis-voce')].map(v => v.classList.contains('on')).join());
+	await page.keyboard.press('Enter');
+	const fis = await page.evaluate(() => ({ stati: [...document.querySelectorAll('.fis-voce h3 button')].map(b => b.getAttribute('aria-expanded')).join(), link: [...document.querySelectorAll('.fis-corpo a')].filter(a => a.getClientRects().length).length }));
+	dopoTocco === 'false,false,true,false' && fis.stati === 'false,false,false,true' && fis.link === 1 ? ok('servizi: una sola area aperta, con il tocco e con la tastiera') : ko(`servizi: ${dopoTocco} poi ${JSON.stringify(fis)}`);
+
+	// Azienda: gli ambienti si accendono e si spengono, il test e il modulo ricevono la scelta.
+	await page.locator('.stanza[data-ambiente="cucina"] text').tap();
+	await page.locator('.stanza[data-ambiente="ufficio"] text').tap();
+	await page.locator('.stanza[data-ambiente="ufficio"] text').tap();
+	await page.locator('.stanza[data-ambiente="officina"]').focus();
+	await page.keyboard.press('Space');
+	const az = await page.evaluate(() => ({ accese: [...document.querySelectorAll('.stanza[aria-pressed="true"]')].map(s => s.dataset.ambiente).join(), aree: [...document.querySelectorAll('.az-aree li.on')].map(l => l.dataset.areaAz).join(), voce: [...document.querySelectorAll('.az-voce')].filter(v => v.getClientRects().length).map(v => v.dataset.voce).join() }));
+	az.accese === 'cucina,officina' && az.aree === 'sicurezza,ambiente,alimenti' && az.voce === 'officina' ? ok('azienda: ambienti accesi e aree corrette, con il tocco e con la tastiera') : ko(`azienda: ${JSON.stringify(az)}`);
+	await page.locator('#az-test').click();
+	const test = await page.evaluate(() => [...document.querySelectorAll('#test input[name="attivita"]:checked')].map(i => i.value).join());
+	test === 'alimenti,agenti' ? ok('azienda: il test riceve gli ambienti accesi') : ko(`azienda: risposte del test "${test}"`);
+
+	// Scadenza: periodicità semplice, regola transitoria dei preposti, menu e cursore allineati.
+	const oggi = new Date();
+	const mese = (a, m) => new Date(a, m, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+	const data = () => page.locator('#scad-data').textContent();
+	const figura = f => page.locator(`input[name="scad-figura"][value="${f}"]`).check({ force: true });
+	const anno = oggi.getFullYear() - 1;
+	await figura('Addetti al primo soccorso');
+	await page.selectOption('#scad-anno', String(anno));
+	await page.selectOption('#scad-mese', '2');
+	const semplice = await data();
+	await page.locator('#scad-cursore').focus();
+	await page.keyboard.press('ArrowRight');
+	const conCursore = await data();
+	const menu = await page.locator('#scad-mese').inputValue();
+	semplice === mese(anno + 3, 2) && conCursore === mese(anno + 3, 3) && menu === '3' ? ok('scadenza: tre anni per il primo soccorso, menu e cursore allineati') : ko(`scadenza: ${semplice}, ${conCursore}, mese ${menu}`);
+	const anni = await page.evaluate(() => [...document.querySelectorAll('#scad-anno option')].map(o => o.value));
+	if (anni.includes('2022') && anni.includes('2024')) {
+		await figura('Preposti');
+		await page.selectOption('#scad-anno', '2022');
+		const prima = await data();
+		await page.selectOption('#scad-anno', '2024');
+		const dopo = await data();
+		await figura('Datore di lavoro');
+		const datore = await data();
+		prima === 'maggio 2026' && dopo === 'maggio 2027' && datore === 'maggio 2027' ? ok('scadenza: regole transitorie di preposti e datori di lavoro') : ko(`scadenza, regole transitorie: ${prima}, ${dopo}, ${datore}`);
+	}
+
+	// Nel modulo ogni strumento aggiunge il suo testo senza cancellare quello scritto a mano.
+	if (await page.locator('#messaggio').count()) {
+		await page.fill('#messaggio', 'Scritto a mano.');
+		await page.locator('#scad-invia').click();
+		await page.locator('#az-invia').click();
+		await page.locator('#az-invia').click();
+		const m = await page.evaluate(() => ({ testo: document.getElementById('messaggio').value, area: document.getElementById('area').value, fuoco: document.activeElement.id }));
+		/^Scritto a mano\./.test(m.testo) && m.testo.split('Nella mia azienda').length === 2 && /Scadenza calcolata/.test(m.testo) && m.area === 'sicurezza' && m.fuoco === 'nome' ? ok('azienda e scadenza: scelte nel modulo, testo scritto a mano conservato') : ko(`modulo precompilato: ${JSON.stringify(m)}`);
+	}
+	await ctx.close();
+}
+
 async function provaModulo(browser) {
 	const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
 	const page = await ctx.newPage();
@@ -256,15 +326,16 @@ async function provaModulo(browser) {
 	const esplora = await browser.newPage();
 	const elenco = await pagineDaProvare(esplora);
 	await esplora.close();
-	for (const [schermo, viewport] of [['desktop', { width: 1440, height: 900 }], ['telefono', { width: 390, height: 844 }]]) {
+	await Promise.all([['desktop', { width: 1440, height: 900 }], ['telefono', { width: 390, height: 844 }]].map(async ([schermo, viewport]) => {
 		const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
 		let buone = 0;
 		for (const voce of elenco) if (await provaPagina(ctx, voce, schermo)) buone++;
 		ok(`${schermo}: ${buone} pagine su ${elenco.length} senza problemi`);
 		await ctx.close();
-	}
+	}));
 	await provaHome(browser);
 	await provaFormazione(browser);
+	await provaInterattivi(browser);
 	await provaModulo(browser);
 	await browser.close();
 	console.log(errori ? `Errori: ${errori}, avvisi: ${avvisi}` : `Tutto bene (avvisi: ${avvisi}).`);

@@ -31,6 +31,7 @@ $igea_contatti = igea_url_contatti( 'formazione' );
 
 	<h2>Preposti e dirigenti</h2>
 	<p>Il corso dei <strong>preposti</strong> sale da 8 a <strong>12 ore</strong> e si svolge solo in aula o in videoconferenza in diretta. L'aggiornamento è di 6 ore ogni 2 anni (prima ogni 5), come già previsto dall'art. 37, c. 7-ter del D.Lgs. 81/08.</p>
+	<p>Per i preposti già formati conta la data dell'ultimo corso o aggiornamento. Se è precedente al 24 maggio 2023, l'aggiornamento andava fatto entro 12 mesi dall'entrata in vigore, quindi <strong>entro maggio 2026</strong>. Se è compreso tra quella data e l'entrata in vigore, la scadenza è <strong>maggio 2027</strong>.</p>
 	<p>Il corso dei <strong>dirigenti</strong> scende da 16 a <strong>12 ore</strong>; l'aggiornamento resta di 6 ore ogni 5 anni.</p>
 
 	<h2>Come si possono fare i corsi</h2>

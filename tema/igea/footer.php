@@ -21,7 +21,13 @@ $igea_cookie  = igea_url_pagina( 'cookie' );
 					<?php echo esc_html( igea_indirizzo() ); ?><br>
 					<?php if ( '' !== igea_dato( 'piva' ) ) : ?>P. IVA <?php echo esc_html( igea_dato( 'piva' ) ); ?><br><?php endif; ?>
 					<?php
+					// Art. 2250 c.c.: registro delle imprese, capitale versato e, se c'è, unico socio.
 					$igea_legali = [];
+					if ( '' !== igea_dato( 'registro' ) ) {
+						$igea_legali[] = esc_html( igea_dato( 'registro' ) );
+					} elseif ( igea_mostra_segnaposto() ) {
+						$igea_legali[] = igea_dc( 'DA CONFERMARE: ufficio e numero del Registro delle imprese' );
+					}
 					if ( '' !== igea_dato( 'rea' ) ) {
 						$igea_legali[] = 'REA ' . esc_html( igea_dato( 'rea' ) );
 					} elseif ( igea_mostra_segnaposto() ) {
@@ -31,6 +37,11 @@ $igea_cookie  = igea_url_pagina( 'cookie' );
 						$igea_legali[] = 'Capitale sociale ' . esc_html( igea_dato( 'capitale' ) );
 					} elseif ( igea_mostra_segnaposto() ) {
 						$igea_legali[] = 'Capitale sociale ' . igea_dc( 'DA CONFERMARE' );
+					}
+					if ( 'si' === igea_dato( 'socio_unico' ) ) {
+						$igea_legali[] = 'Società con unico socio';
+					} elseif ( '' === igea_dato( 'socio_unico' ) && igea_mostra_segnaposto() ) {
+						$igea_legali[] = igea_dc( 'DA CONFERMARE: unico socio sì o no' );
 					}
 					echo implode( ' · ', $igea_legali ); // phpcs:ignore WordPress.Security.EscapeOutput -- parti già escapate.
 
@@ -72,7 +83,6 @@ $igea_cookie  = igea_url_pagina( 'cookie' );
 			</span>
 			<button type="button" class="pausa" data-pausa>Pausa animazioni</button>
 		</div>
-		<div class="marchio" aria-hidden="true">IGEA</div>
 	</div>
 </footer>
 <?php wp_footer(); ?>

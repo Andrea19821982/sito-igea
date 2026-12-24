@@ -19,6 +19,34 @@ define( 'WP_ENVIRONMENT_TYPE', 'staging' ); // segnaposto gialli visibili, sito 
 define( 'DISALLOW_FILE_EDIT', true );       // niente modifica dei file da wp-admin
 ```
 
+### Compressione e cache
+
+Senza compressione e cache il sito perde velocità su ogni pagina: è il primo controllo da fare sul server. Molti pannelli (Plesk, cPanel) hanno le due voci già pronte; altrimenti, con Apache, queste righe vanno in testa al file `.htaccess` della cartella del sito, sopra il blocco di WordPress:
+
+```apache
+# Compressione dei file di testo (brotli se c'è, altrimenti gzip)
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain application/javascript application/json image/svg+xml application/xml
+</IfModule>
+<IfModule !mod_brotli.c>
+  <IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml application/xml
+  </IfModule>
+</IfModule>
+
+# Cache lunga per CSS, JS, font e immagini: il tema aggiunge ?ver= con la data
+# di modifica, quindi dopo un aggiornamento il browser scarica comunque i file nuovi.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|woff2|svg|webp|jpg|jpeg|png|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
+```
+
+Con nginx le stesse regole sono `brotli on;` o `gzip on;` con `gzip_types`, e `expires 1y; add_header Cache-Control "public, immutable";` sulle stesse estensioni: le imposta chi gestisce il server.
+
+**Verifica:** F12 > Rete > ricarica la pagina > clic su `igea.css`. Nelle intestazioni della risposta devono esserci `Content-Encoding: br` (o `gzip`) e `Cache-Control: public, max-age=31536000, immutable`. La pagina HTML invece non deve avere la cache lunga.
+
 ## 2. Caricare i file
 
 | Dal repository | Sul server |

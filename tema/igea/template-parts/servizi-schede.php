@@ -20,9 +20,9 @@ defined( 'ABSPATH' ) || exit;
 				<h2><?php echo esc_html( $igea_s['titolo'] ); ?></h2>
 				<p><?php echo esc_html( $igea_s['testo'] ); ?></p>
 				<?php if ( $igea_url ) : ?>
-					<a class="link-fr" href="<?php echo esc_url( $igea_url ); ?>">Scopri il servizio<span class="vh">: <?php echo esc_html( $igea_s['titolo'] ); ?></span> →</a>
+					<a class="link-fr" href="<?php echo esc_url( $igea_url ); ?>">Scopri il servizio<span class="vh">: <?php echo esc_html( $igea_s['titolo'] ); ?></span> <span class="fr" aria-hidden="true">→</span></a>
 				<?php else : ?>
-					<a class="link-fr" href="<?php echo esc_url( igea_url_contatti( $igea_chiave ) ); ?>">Chiedi informazioni<span class="vh">: <?php echo esc_html( $igea_s['titolo'] ); ?></span> →</a>
+					<a class="link-fr" href="<?php echo esc_url( igea_url_contatti( $igea_chiave ) ); ?>">Chiedi informazioni<span class="vh">: <?php echo esc_html( $igea_s['titolo'] ); ?></span> <span class="fr" aria-hidden="true">→</span></a>
 				<?php endif; ?>
 			</div>
 		</li>

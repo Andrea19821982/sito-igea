@@ -106,7 +106,8 @@ set_theme_mod( 'igea_pagina_sicurezza', $pg( 'Salute e sicurezza sul lavoro', 's
 set_theme_mod( 'igea_pagina_ambiente', $pg( 'Igiene ambientale', 'igiene-ambientale', '[vc_row][vc_column][vc_custom_heading text="Pagina WPBakery" font_container="tag:h2"][vc_column_text]Testo dentro WPBakery.' . "\n\n" . 'Secondo paragrafo.[/vc_column_text][vc_btn title="Chiedi un preventivo" link="url:%2Fcontatti%2F"][/vc_column][/vc_row]', $serv ) );
 set_theme_mod( 'igea_pagina_alimenti', $pg( 'Igiene degli alimenti', 'haccp', '<p>HACCP di prova.</p>', $serv ) );
 set_theme_mod( 'igea_pagina_medicina', $pg( 'Medicina del lavoro', 'medicina-del-lavoro', '<p>Sorveglianza sanitaria di prova.</p>', $serv ) );
-$pg( 'Formazione', 'formazione', '<p>Corsi di formazione.</p>' );
+$form = $pg( 'Formazione', 'formazione', '<p>Corsi di formazione.</p>' );
+$pg( 'Accordo Stato-Regioni 2025: cosa cambia', 'accordo-stato-regioni-2025', '', $form );
 $pg( 'Cookie policy', 'cookie-policy', '<p>Testo di prova.</p>' );
 update_option( 'wp_page_for_privacy_policy', $pg( 'Privacy policy', 'privacy-policy', '<p>Testo di prova.</p>' ) );
 for ( $i = 1; $i <= 5; $i++ ) {

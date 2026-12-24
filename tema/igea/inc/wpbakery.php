@@ -201,6 +201,14 @@ add_filter( 'the_content', static function ( string $html ): string {
 	if ( igea_wpbakery_attivo() || ! igea_wpbakery_ha_codici( $html ) ) {
 		return $html;
 	}
-	$html = preg_replace( '#\[/?vc_[a-z0-9_]*(?:\s[^\]]*)?\]#i', '', $html );
-	return preg_replace( '#<p>(?:\s|&nbsp;|<br\s*/?>)*</p>#i', '', (string) $html );
+	// Solo nel testo fra i tag: una regex sull'HTML intero potrebbe togliere pezzi
+	// che attraversano attributi e tag, spostare le virgolette e attivare attributi
+	// come onmouseover già neutralizzati dal filtro di sicurezza (XSS).
+	$parti = wp_html_split( $html );
+	foreach ( $parti as $i => $parte ) {
+		if ( '' !== $parte && '<' !== $parte[0] ) {
+			$parti[ $i ] = (string) preg_replace( '#\[/?vc_[a-z0-9_]*(?:\s[^\]]*)?\]#i', '', $parte );
+		}
+	}
+	return preg_replace( '#<p>(?:\s|&nbsp;|<br\s*/?>)*</p>#i', '', implode( '', $parti ) );
 }, 12 );

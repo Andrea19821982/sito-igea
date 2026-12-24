@@ -138,31 +138,54 @@
 
   /* Header pieno dopo i primi pixel */
   var testata=document.getElementById('testata');
-  if(testata)alloScroll.push(function(){testata.classList.toggle('pieno',window.scrollY>40)});
-
-  /* Servizi orizzontali: lo scorrimento verticale muove i pannelli di lato */
-  var oriz=document.getElementById('oriz'),traccia=document.getElementById('traccia');
-  if(oriz&&traccia){
-    var orizBarra=document.getElementById('oriz-barra'),orizFoto=traccia.querySelectorAll('.pannello-foto img'),orizMax=0,orizAttivo=false,nastroOriz=document.getElementById('nastro-oriz');
-    var misuraOriz=function(){orizAttivo=window.matchMedia('(min-width: 901px) and (min-height: 681px)').matches&&!ridotto;
-      if(!orizAttivo){oriz.style.height='';traccia.style.transform='';if(nastroOriz)nastroOriz.style.transform='';orizFoto.forEach(function(i){i.style.removeProperty('--px')});return}
-      orizMax=Math.max(0,traccia.scrollWidth-doc.clientWidth);oriz.style.height=(orizMax+window.innerHeight)+'px'};
-    var orizzontale=function(){if(!orizAttivo)return;var b=oriz.getBoundingClientRect(),tot=b.height-window.innerHeight,p=tot>0?limita(-b.top/tot,0,1):0;
-      traccia.style.transform='translate3d('+(-orizMax*p).toFixed(1)+'px,0,0)';if(nastroOriz)nastroOriz.style.transform='translate3d('+(-orizMax*p*0.35).toFixed(1)+'px,0,0)';if(orizBarra)orizBarra.style.setProperty('--p',p.toFixed(3));
-      var cx=window.innerWidth/2;orizFoto.forEach(function(img){var r=img.parentNode.getBoundingClientRect(),off=(r.left+r.width/2-cx)/window.innerWidth;img.style.setProperty('--px',(off*-60).toFixed(1)+'px')})};
-    misuraOriz();window.addEventListener('resize',function(){misuraOriz();orizzontale()});
-    alloScroll.push(orizzontale);
-    /* Con la tastiera il pannello che riceve il focus viene portato in vista */
-    traccia.addEventListener('focusin',function(e){if(!orizAttivo)return;var p=e.target.closest('.pannello'),fisso=traccia.parentNode;if(!p)return;fisso.scrollLeft=0;
-      var x=p.offsetLeft+p.offsetWidth/2-doc.clientWidth/2,pr=orizMax?limita(x/orizMax,0,1):0;
-      window.scrollTo({top:oriz.getBoundingClientRect().top+window.scrollY+(oriz.offsetHeight-window.innerHeight)*pr,behavior:'instant'})});
+  /* Sul telefono la testata si nasconde scendendo e torna risalendo; mai con il menu aperto o il focus dentro. */
+  var ultimoY=window.scrollY,stretto=window.matchMedia('(max-width: 900px)');
+  if(testata){
+    alloScroll.push(function(){var y=window.scrollY,d=y-ultimoY;testata.classList.toggle('pieno',y>40);
+      if(Math.abs(d)>6){var nascondi=stretto.matches&&!ridotto&&d>0&&y>240&&!testata.contains(document.activeElement)&&!document.querySelector('#menu.aperto');testata.classList.toggle('nascosta',nascondi);ultimoY=y}});
+    testata.addEventListener('focusin',function(){testata.classList.remove('nascosta')});
   }
 
-  /* La dea Igea si disegna tratto per tratto mentre la sezione entra in vista */
-  var deaSvg=document.getElementById('dea-svg');
-  if(deaSvg&&!ridotto){
-    deaSvg.style.setProperty('--d','0');
-    alloScroll.push(function(){var b=deaSvg.getBoundingClientRect(),h=window.innerHeight,p=(h*0.92-b.top)/(h*0.5+b.height*0.55);deaSvg.style.setProperty('--d',limita(p,0,1).toFixed(3))});
+  /* Passaggio tra le pagine: con le animazioni in pausa si salta. */
+  window.addEventListener('pageswap',function(e){if(fermo&&e.viewTransition)e.viewTransition.skipTransition()});
+
+  /* Servizi: fisarmonica, una sola area aperta. Al clic o al tocco; con il mouse basta fermarsi un istante. */
+  var fis=document.getElementById('fis');
+  if(fis){
+    var fisVoci=Array.prototype.slice.call(fis.querySelectorAll('.fis-voce')),fisAttesa=null;
+    var fisApri=function(voce){fisVoci.forEach(function(v){var si=v===voce,b=v.querySelector('h3 button');v.classList.toggle('on',si);b.setAttribute('aria-expanded',String(si))})};
+    /* Il movimento parte solo dopo la prima scelta: all'apertura della pagina la sezione è già al suo posto */
+    var fisScegli=function(v){if(v.classList.contains('on'))return;fis.classList.add('mossa');fisApri(v)};
+    fisVoci.forEach(function(v){
+      var nome=v.querySelector('h3 span'),b=document.createElement('button');
+      b.type='button';b.setAttribute('aria-controls',v.querySelector('.fis-corpo').id);nome.replaceWith(b);b.appendChild(nome);
+      b.addEventListener('click',function(){fisScegli(v)});
+      v.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse'||stretto.matches)return;clearTimeout(fisAttesa);fisAttesa=setTimeout(function(){fisScegli(v)},160)});
+      v.addEventListener('pointerleave',function(){clearTimeout(fisAttesa)})});
+    fisApri(fisVoci[0]);fis.classList.add('attiva');
+  }
+
+  /* La dea Igea si disegna tratto per tratto mentre la sezione entra in vista.
+     Il file SVG arriva solo quando la sezione si avvicina: stampato nella pagina pesava circa 120 KB.
+     L'indirizzo NON si legge dalla pagina (un autore potrebbe inserire un segnaposto con un suo SVG):
+     si ricava dal tag di questo stesso script, che il filtro dei contenuti non lascia scrivere. */
+  var deaPosto=document.querySelector('.dea-posto'),questo=document.currentScript||document.querySelector('script[src*="/assets/js/igea.js"]'),
+    deaUrl=questo&&questo.src?questo.src.replace(/assets\/js\/igea\.js(\?ver=[\w.-]+)?$/,'assets/img/dea.svg$1'):'';
+  if(deaPosto&&/\/assets\/img\/dea\.svg(\?ver=[\w.-]+)?$/.test(deaUrl)){
+    var deaCarica=function(){
+      fetch(deaUrl,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+        var svg=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;
+        if(!svg||svg.nodeName!=='svg')return;
+        svg=document.importNode(svg,true);deaPosto.replaceWith(svg);
+        if(ridotto)return;
+        var dea=function(){var b=svg.getBoundingClientRect(),h=window.innerHeight,p=(h*0.92-b.top)/(h*0.5+b.height*0.55);svg.style.setProperty('--d',limita(p,0,1).toFixed(3))};
+        svg.style.setProperty('--d','0');alloScroll.push(dea);dea();
+      }).catch(function(){});
+    };
+    if('IntersectionObserver' in window){
+      var deaIo=new IntersectionObserver(function(es){if(es[0].isIntersecting){deaIo.disconnect();deaCarica()}},{rootMargin:'900px 0px'});
+      deaIo.observe(deaPosto);
+    }else deaCarica();
   }
 
   /* Hero: allo scorrimento la sfera si ingrandisce e il testo sale */
@@ -175,6 +198,8 @@
 
   /* Metodo: la linea si riempie e i passi si accendono man mano che si scorre */
   var linea=document.getElementById('linea');
+  /* Dove il CSS segue lo scorrimento da solo (animation-timeline) il JavaScript non serve. */
+  if(linea&&!ridotto&&window.CSS&&CSS.supports('animation-timeline','view()'))linea=null;
   if(linea){
     var passi=linea.querySelectorAll('.passo');
     alloScroll.push(function(){var b=linea.getBoundingClientRect(),h=window.innerHeight,p=ridotto?1:limita((h*0.6-b.top)/b.height,0,1);linea.style.setProperty('--p',p.toFixed(3));
@@ -207,6 +232,23 @@
     document.querySelectorAll('[data-conta]').forEach(function(el){ic.observe(el)});
   }
 
+  /* Porta un testo nel modulo contatti della stessa pagina: nulla parte finché la persona non invia.
+     Ogni strumento (test, azienda, scadenza) sostituisce solo il proprio testo e non tocca quello scritto a mano. */
+  var inseriti={};
+  function portaNelModulo(chiave,o){
+    var sez=document.getElementById('contatti'),area=document.getElementById('area'),persone=document.getElementById('persone'),msg=document.getElementById('messaggio'),nome=document.getElementById('nome');
+    if(!sez||!area||!msg||!nome)return false;
+    if(o.area)area.value=o.area;
+    if(persone&&o.persone!==undefined)persone.value=o.persone;
+    var prima=inseriti[chiave],testo=msg.value;
+    if(prima&&testo.indexOf(prima)>=0)testo=testo.split(prima).join(o.testo);
+    else testo=(testo.trim()?testo.trim()+'\n\n':'')+o.testo;
+    msg.value=testo.slice(0,3000);inseriti[chiave]=o.testo;
+    var nota=document.getElementById('nota-test');
+    if(nota){nota.textContent='';setTimeout(function(){nota.textContent=o.nota},50)}
+    (document.getElementById('modulo')||sez).scrollIntoView({behavior:ridotto?'auto':'smooth',block:'start'});nome.focus({preventScroll:true});
+    return true}
+
   /* Test "Quali adempimenti ti riguardano?": tutto nel browser, nessun dato inviato finché non si usa il modulo */
   (function(){
     var f=document.getElementById('test');if(!f)return;
@@ -222,7 +264,7 @@
     function vai(p,focus){cur=p;domande.forEach(function(d){d.hidden=+d.getAttribute('data-passo')!==p});
       passi.forEach(function(li,i){li.classList.toggle('on',i<p)});indietro.hidden=!storia.length;err.textContent='';
       avanti.firstChild.nodeValue=p===4?'Vedi il risultato ':'Avanti ';
-      if(focus){var i=f.querySelector('.domanda[data-passo="'+p+'"] input');if(i)i.focus()}}
+      if(focus){var i=f.querySelector('.domanda[data-passo="'+p+'"] .scelta:not([hidden]) input');if(i)i.focus()}}
     function prossimo(p){if(p===1)return val('lavoratori')==='si'?2:3;if(p===2)return 3;if(p===3)return aggiorna4()?4:0;return 0}
     /* "Nessuna di queste" esclude le altre risposte */
     f.addEventListener('change',function(e){var t=e.target;if(t.name!=='attivita')return;
@@ -255,14 +297,88 @@
     document.getElementById('test-rifai').addEventListener('click',function(){f.reset();storia=[];riepilogo=[];esito.hidden=true;azioni.hidden=false;vai(1,true)});
     /* Il risultato precompila il modulo contatti della stessa pagina: nulla parte finché la persona non invia */
     document.getElementById('test-invia').addEventListener('click',function(e){
-      var area=document.getElementById('area'),persone=document.getElementById('persone'),msg=document.getElementById('messaggio'),nome=document.getElementById('nome'),sez=document.getElementById('contatti');
-      if(!area||!msg||!nome||!sez)return;
-      e.preventDefault();
       var si=val('lavoratori')==='si',at=vals('attivita');
-      area.value=si?'sicurezza':at.indexOf('alimenti')>=0?'alimenti':at.indexOf('ambiente')>=0?'ambiente':'altro';
-      if(persone)persone.value=si?val('quante'):'';
-      msg.value=('Risultato del test sul sito:\n'+riepilogo.map(function(x){return '- '+x.t+': '+(x.fatto?'già presente, da verificare':'da fare o da verificare')}).join('\n')).slice(0,3000);
-      sez.scrollIntoView({behavior:ridotto?'auto':'smooth'});nome.focus({preventScroll:true})});
+      if(portaNelModulo('test',{area:si?'sicurezza':at.indexOf('alimenti')>=0?'alimenti':at.indexOf('ambiente')>=0?'ambiente':'altro',persone:si?val('quante'):'',
+        testo:'Risultato del test sul sito:\n'+riepilogo.map(function(x){return '- '+x.t+': '+(x.fatto?'già presente, da verificare':'da fare o da verificare')}).join('\n'),
+        nota:'Abbiamo inserito il risultato del test nel messaggio: aggiungi nome ed email e invia la richiesta.'}))e.preventDefault()});
+  })();
+
+  /* Azienda da accendere: ogni ambiente del disegno diventa un pulsante; la scelta passa al test e al modulo */
+  (function(){
+    var az=document.getElementById('az');if(!az)return;
+    var casa=document.getElementById('casa'),stanze=Array.prototype.slice.call(az.querySelectorAll('.stanza')),voci=az.querySelectorAll('.az-voce'),
+      aree=Array.prototype.slice.call(az.querySelectorAll('.az-aree li')),invia=document.getElementById('az-invia'),vaiTest=document.getElementById('az-test'),accese=[];
+    function lista(s){return (s.getAttribute('data-aree')||'').split(' ')}
+    function attive(){return aree.filter(function(li){return accese.some(function(s){return lista(s).indexOf(li.getAttribute('data-area-az'))>=0})})}
+    function mostra(){
+      var ultima=accese[accese.length-1],chiave=ultima?ultima.getAttribute('data-ambiente'):'',on=attive(),n=on.length;
+      stanze.forEach(function(s){s.setAttribute('aria-pressed',String(accese.indexOf(s)>=0))});
+      voci.forEach(function(v){v.classList.toggle('on',(v.getAttribute('data-voce')||'')===chiave)});
+      aree.forEach(function(li){li.classList.toggle('on',on.indexOf(li)>=0)});
+      invia.firstChild.nodeValue=n?'Chiedi un preventivo per '+(n===1?'un’area ':n+' aree '):'Richiedi un preventivo '}
+    function tocca(s){var i=accese.indexOf(s);if(i>=0)accese.splice(i,1);else accese.push(s);mostra()}
+    casa.setAttribute('role','group');
+    stanze.forEach(function(s){
+      s.setAttribute('role','button');s.setAttribute('tabindex','0');s.setAttribute('aria-label',s.getAttribute('data-nome'));
+      s.addEventListener('click',function(){tocca(s)});
+      s.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)tocca(s)}})});
+    az.querySelector('.az-invito').hidden=false;az.classList.add('attivo');mostra();
+    invia.addEventListener('click',function(e){
+      var on=attive();if(!on.length)return;
+      var chiavi=on.map(function(li){return li.getAttribute('data-area-az')});
+      if(portaNelModulo('azienda',{area:chiavi.indexOf('sicurezza')>=0?'sicurezza':chiavi[0],
+        testo:'Nella mia azienda ci sono: '+accese.map(function(s){return s.getAttribute('data-nome').toLowerCase()}).join(', ')+'.\nAree che mi interessano: '+on.map(function(li){return li.textContent.trim().toLowerCase()}).join(', ')+'.',
+        nota:'Abbiamo inserito ambienti e aree nel messaggio: aggiungi nome ed email e invia la richiesta.'}))e.preventDefault()});
+    /* Il test riparte da quello che è già acceso: la domanda 3 arriva con le risposte selezionate */
+    vaiTest.addEventListener('click',function(){
+      if(!accese.length)return;
+      var utili=accese.map(function(s){return s.getAttribute('data-test')});
+      document.querySelectorAll('#test input[name="attivita"]').forEach(function(i){if(utili.indexOf(i.value)>=0)i.checked=true;else if(i.value==='nessuna'&&utili.some(Boolean))i.checked=false})});
+  })();
+
+  /* Scadenza dei corsi: figura e mese dell'ultimo corso, dai menu o dal cursore. Tutto nel browser */
+  (function(){
+    var box=document.getElementById('scadenza');if(!box)return;
+    var id=function(n){return document.getElementById('scad-'+n)},cursore=id('cursore'),selMese=id('mese'),selAnno=id('anno'),asse=id('asse'),
+      oggi=new Date(),base=oggi.getFullYear()*12+oggi.getMonth(),AMPIO=72;
+    /* I mesi sono numeri interi: anno * 12 + mese */
+    function nome(m){return new Date(Math.floor(m/12),m%12,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'})}
+    function daTesto(t){var p=t.split('-');return +p[0]*12+ +p[1]-1}
+    function durata(n){var a=Math.floor(n/12),r=n%12;return [a?(a===1?'un anno':a+' anni'):'',r?(r===1?'un mese':r+' mesi'):''].filter(Boolean).join(' e ')}
+    function posto(m){return 50+(m-base)/AMPIO*50}
+    function voce(sel,val,testo){var o=document.createElement('option');o.value=val;o.textContent=testo;sel.appendChild(o)}
+    for(var m=0;m<12;m++)voce(selMese,m,new Date(2024,m,1).toLocaleDateString('it-IT',{month:'long'}));
+    for(var a=oggi.getFullYear();a>=Math.floor((base-AMPIO)/12);a--)voce(selAnno,a,a);
+    for(var t=oggi.getFullYear()-6;t<=oggi.getFullYear()+6;t+=2){var x=posto(t*12);if(x<2||x>98)continue;var s=document.createElement('span');s.className='anno';s.setAttribute('aria-hidden','true');s.textContent=t;s.style.left=x+'%';asse.appendChild(s)}
+    function figura(){return box.querySelector('input[name="scad-figura"]:checked')}
+    function calcola(ultimo){
+      var f=figura(),fine=ultimo+f.getAttribute('data-anni')*12,regola=false;
+      (f.getAttribute('data-transizione')||'').split(',').some(function(r){if(!r)return false;var p=r.split(':');if(ultimo>daTesto(p[0]))return false;fine=daTesto(p[1]);regola=true;return true});
+      return {fine:fine,regola:regola}}
+    function aggiorna(annuncia){
+      var f=figura(),ultimo=base+ +cursore.value,r=calcola(ultimo),manca=r.fine-base;
+      selMese.value=ultimo%12;selAnno.value=Math.floor(ultimo/12);
+      id('data').textContent=nome(r.fine);
+      var stato=manca<0?'Scaduto da '+durata(-manca):manca===0?'Scade questo mese':(manca<=6?'In scadenza: ':'In regola: ')+(manca===1?'manca ':'mancano ')+durata(manca);
+      if(manca>=12&&manca<24)stato=stato.replace('mancano','manca');
+      id('stato').textContent=stato;id('ore').textContent='Aggiornamento: '+f.getAttribute('data-ore')+'.';
+      id('nota').textContent=[r.regola?'Per i corsi fatti prima dell’Accordo 2025 vale la regola transitoria.':'',f.getAttribute('data-nota')||''].filter(Boolean).join(' ');
+      box.classList.toggle('passata',manca<0);box.classList.toggle('vicina',manca>=0&&manca<=6);
+      var da=posto(ultimo),al=Math.min(100,posto(r.fine));
+      id('coperto').style.left=da+'%';id('coperto').style.width=Math.max(0,al-da)+'%';id('fine').style.left=al+'%';
+      cursore.setAttribute('aria-valuetext',nome(ultimo));
+      if(annuncia)id('voce').textContent=f.value+': aggiornamento entro '+nome(r.fine)+'. '+stato+'.'}
+    function daMenu(){cursore.value=limita(+selAnno.value*12+ +selMese.value-base,-AMPIO,0);aggiorna(true)}
+    cursore.addEventListener('input',function(){aggiorna(false)});
+    cursore.addEventListener('change',function(){aggiorna(true)});
+    selMese.addEventListener('change',daMenu);selAnno.addEventListener('change',daMenu);
+    box.querySelector('.scad-figure').addEventListener('change',function(){aggiorna(true)});
+    box.hidden=false;aggiorna(false);
+    id('invia').addEventListener('click',function(e){
+      var f=figura(),ultimo=base+ +cursore.value;
+      if(portaNelModulo('scadenza',{area:'formazione',
+        testo:'Vorrei le date del corso di aggiornamento. Figura: '+f.value.toLowerCase()+'. Ultimo corso: '+nome(ultimo)+'. Scadenza calcolata sul sito: '+nome(calcola(ultimo).fine)+'.',
+        nota:'Abbiamo inserito figura e scadenza nel messaggio: aggiungi nome ed email e invia la richiesta.'}))e.preventDefault()});
   })();
 
   /* I link con data-area preselezionano l'area nel modulo contatti della stessa pagina */

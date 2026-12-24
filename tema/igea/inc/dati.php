@@ -10,6 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Campi dei dati aziendali: chiave => [etichetta, valore iniziale, tipo].
+ * Sede, registro delle imprese, capitale versato e unico socio sono obbligatori sul sito (art. 2250 c.c., commi 1, 2, 4 e 7).
  * I valori iniziali sono quelli già pubblicati sul sito attuale.
  */
 function igea_dati_campi(): array {
@@ -20,8 +21,10 @@ function igea_dati_campi(): array {
 		'citta'           => [ 'Città', 'Roma', 'text' ],
 		'provincia'       => [ 'Sigla della provincia', 'RM', 'text' ],
 		'piva'            => [ 'Partita IVA', '13227571000', 'text' ],
+		'registro'        => [ 'Ufficio e numero di iscrizione al Registro delle imprese (es. Registro Imprese di Roma n. …)', '', 'text' ],
 		'rea'             => [ 'Numero REA (es. RM-1234567)', '', 'text' ],
-		'capitale'        => [ 'Capitale sociale (es. 10.000 € i.v.)', '', 'text' ],
+		'capitale'        => [ "Capitale sociale effettivamente versato, dall'ultimo bilancio (es. 10.000 € i.v.)", '', 'text' ],
+		'socio_unico'     => [ 'Società con unico socio?', '', 'socio' ],
 		'telefono'        => [ 'Telefono', '', 'tel' ],
 		'email'           => [ 'Email per i contatti', '', 'email' ],
 		'pec'             => [ 'PEC', '', 'email' ],
@@ -39,6 +42,7 @@ function igea_pagine_campi(): array {
 		'alimenti'   => [ 'Servizio: Igiene degli alimenti', '' ],
 		'medicina'   => [ 'Servizio: Medicina del lavoro', '' ],
 		'formazione' => [ 'Pagina Formazione (con la tabella delle scadenze)', 'formazione' ],
+		'accordo'    => [ 'Pagina "Accordo Stato-Regioni 2025: cosa cambia" (testo e tabella dal tema)', 'accordo-stato-regioni-2025' ],
 		'cookie'     => [ 'Cookie policy', 'cookie-policy' ],
 	];
 }
@@ -77,6 +81,11 @@ function igea_id_pagina( string $chiave ): int {
 		$id   = 0;
 		$slug = igea_pagine_campi()[ $chiave ][1] ?? '';
 		$p    = '' !== $slug ? get_page_by_path( $slug ) : null;
+		if ( ! $p && '' !== $slug ) {
+			// Anche come sottopagina (es. Formazione > Accordo): get_page_by_path vuole il percorso intero.
+			$trovate = get_posts( [ 'post_type' => 'page', 'name' => $slug, 'post_status' => 'publish', 'numberposts' => 1, 'no_found_rows' => true ] );
+			$p       = $trovate[0] ?? null;
+		}
 		if ( $p && 'publish' === $p->post_status ) {
 			$id = (int) $p->ID;
 		}
@@ -89,7 +98,7 @@ function igea_url_pagina( string $chiave ): string {
 	return $id ? (string) get_permalink( $id ) : '';
 }
 
-/** Che ruolo ha questa pagina nel sito: 'contatti', 'formazione', un servizio, 'cookie' o ''. */
+/** Che ruolo ha questa pagina nel sito: 'contatti', 'formazione', 'accordo', un servizio, 'cookie' o ''. */
 function igea_tipo_pagina( int $id ): string {
 	foreach ( array_keys( igea_pagine_campi() ) as $chiave ) {
 		if ( $id && igea_id_pagina( $chiave ) === $id ) {
@@ -111,11 +120,17 @@ add_action( 'customize_register', static function ( WP_Customize_Manager $c ): v
 			'capability'        => 'edit_theme_options',
 			'sanitize_callback' => match ( $tipo ) {
 				'email' => 'sanitize_email',
+				'socio' => static fn( $v ) => in_array( $v, [ 'si', 'no' ], true ) ? $v : '',
 				'tel'   => static fn( $v ) => mb_substr( (string) preg_replace( '/[^0-9+ ().\-]/', '', (string) $v ), 0, 30 ),
 				default => static fn( $v ) => mb_substr( sanitize_text_field( (string) $v ), 0, 120 ),
 			},
 		] );
-		$c->add_control( 'igea_' . $chiave, [ 'label' => $etichetta, 'section' => 'igea_dati', 'type' => $tipo ] );
+		$c->add_control(
+			'igea_' . $chiave,
+			'socio' === $tipo
+				? [ 'label' => $etichetta, 'section' => 'igea_dati', 'type' => 'select', 'choices' => [ '' => 'Da indicare', 'no' => 'No, più soci', 'si' => 'Sì, unico socio' ] ]
+				: [ 'label' => $etichetta, 'section' => 'igea_dati', 'type' => $tipo ]
+		);
 	}
 
 	$c->add_section( 'igea_pagine', [

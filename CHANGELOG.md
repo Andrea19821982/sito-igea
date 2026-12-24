@@ -1,5 +1,77 @@
 # Novità del tema IGEA
 
+## 0.6.0, 24 dicembre 2026
+
+Grafica più interattiva, dopo una ricerca sul web (`revisione/ricerca-interattivita-2026-12-24.md` nei file del progetto). Gli elementi rispondono al visitatore e lo portano al modulo con la richiesta già scritta. Nessuna libreria aggiunta.
+
+- **"Accendi la tua azienda"** (nuova sezione della home, `template-parts/home/azienda.php`): un edificio con sette ambienti. Chi li tocca vede cosa va tenuto d'occhio e quali aree servono; può proseguire con il test, che riceve la scelta, o con il preventivo. Testi in `inc/ambienti.php`.
+- **"Quando scade il corso?"** (`template-parts/formazione-scadenza.php`, home e pagina Formazione): figura, mese e anno dell'ultimo corso, e si vede entro quando aggiornarlo. Cursore e menu sono allineati, così si usa anche senza trascinare. Per i preposti applica la regola transitoria (maggio 2026 o maggio 2027). Non salva e non invia nulla.
+- **Servizi**: quattro foto affiancate che si aprono, in verticale sul telefono. Sostituiscono lo scorrimento orizzontale, che cambiava direzione alla rotella e nascondeva le aree; tolto anche il pannello blu con l'invito.
+- **Una sola fonte per la formazione**: tabella e calcolo leggono `inc/formazione.php`.
+- **Modulo**: ogni strumento sostituisce solo il proprio testo; quello scritto a mano resta.
+- **Pagina sull'Accordo 2025**: aggiunte le scadenze transitorie dei preposti.
+- **Accessibilità**: tutto si usa con tocco e tastiera; senza JavaScript i testi restano leggibili; movimenti spenti con "Pausa animazioni" o "riduci movimento".
+- **Prove automatiche**: controlli sugli elementi interattivi e sugli id ripetuti.
+
+## 0.5.4, 23 dicembre 2026
+
+Controllo legale del sito (rapporto in `revisione/controllo-legale-2026-12-23.md` nei file del progetto).
+
+- **Dati societari obbligatori (art. 2250 c.c.)**: nuovi campi in Personalizza > Dati aziendali per ufficio e numero del Registro delle imprese e per l'unico socio; il capitale è quello versato. Compaiono nel piè di pagina; in staging un segnaposto se mancano.
+- **Salute del sito**: se mancano sede, registro, capitale o unico socio il controllo dei dati aziendali diventa critico.
+- **Pagina sull'Accordo 2025**: avvertenza finale con la data di aggiornamento; le informazioni non sostituiscono il testo ufficiale né una consulenza.
+
+## 0.5.3, 23 dicembre 2026
+
+Ritocchi grafici approvati da Andrea dopo l'anteprima prima e dopo, più sei ritocchi di stile e animazione. Palette e caratteri invariati.
+
+- **Grafica**
+  - Tolti gli occhielli che ripetevano il titolo (Servizi, Formazione, Contatti); titoli di sezione a peso 700 invece di 800.
+  - Formazione a tutta larghezza: testo su due colonne, tabella sotto.
+  - Telefono, prima schermata: scritta in alto su una riga, niente sfera di punti, niente "Pausa animazioni" (resta nel piè di pagina), altezza naturale.
+  - Metodo: i titoli dei passi non partono più grigi.
+  - Piè di pagina senza la grande scritta "IGEA" a contorno.
+  - Menu del telefono con fondo pieno, velo sulla pagina e dissolvenza.
+- **Animazioni** (tutte spente con "Pausa animazioni" o con "riduci movimento" del sistema)
+  - Passaggio tra le pagine in dissolvenza, con il titolo che si sposta al suo posto (View Transitions; chi non le supporta apre la pagina normalmente).
+  - Testata che si riduce scorrendo; sul telefono si nasconde scendendo e torna risalendo.
+  - Schede dei servizi: al passaggio del mouse la foto si avvicina e la freccia avanza.
+  - Un solo ritmo: stessa curva e due durate (`--curva`, `--veloce`, `--lento`) per comparse, pulsanti, link e campi.
+  - Modulo: etichetta del campo attivo evidenziata, conferma d'invio che compare con la spunta.
+  - Metodo: dove il browser lo supporta, linea e passi seguono lo scorrimento in CSS (`animation-timeline`), senza JavaScript.
+- Logo in SVG rinviato: serve il file vettoriale del logo (IGEA_LOGOTYPE.eps), non presente nel progetto.
+
+## 0.5.2, 23 dicembre 2026
+
+Formazione aggiornata all'Accordo Stato-Regioni n. 59/CSR del 17 aprile 2025, dopo una ricerca sul web (`revisione/ricerca-web-2026-12-23.md` nei file del progetto). Tutte le cifre restano marcate DA VALIDARE fino al controllo di un tecnico IGEA.
+
+- **Tabella della formazione**: quattro colonne (figura, corso, aggiornamento, riferimento) con le ore. Nuove righe: datore di lavoro (16 ore, nuovo obbligo), datore di lavoro che fa da RSPP, RSPP, ASPP. Preposti a 12 ore e dirigenti a 12. In home la versione breve con le cinque figure presenti in quasi ogni azienda; sul telefono ogni dato ha la sua etichetta.
+- **Nuova pagina "Accordo Stato-Regioni 2025: cosa cambia"**: in breve, datore di lavoro (scadenza maggio 2027), preposti e dirigenti, modalità dei corsi, verifica dell'efficacia, cosa fare adesso, tabella completa. Il testo è nel tema (`template-parts/accordo-2025.php`): basta creare in WordPress la sottopagina di Formazione con slug `accordo-stato-regioni-2025`, oppure collegarla in Personalizza > Pagine collegate.
+- **Home e pagina Formazione**: una frase sulla novità per i datori di lavoro e il link alla nuova pagina, solo se esiste.
+- **Pagine collegate**: il ripiego per slug trova anche le sottopagine.
+- **Pulsanti dentro il testo delle pagine**: scritta bianca (prima prendevano il colore dei link e sparivano).
+- **Prove automatiche**: tabella breve in home, pagina sull'Accordo con tabella completa e pulsante leggibile.
+
+## 0.5.1, 3 dicembre 2026
+
+Correzioni di priorità alta dalla revisione con cinque agenti (elenco completo nei file del progetto, `revisione/revisione-agenti-2026-12-03.md`).
+
+- **Sicurezza**
+  - Il filtro che toglie i codici WPBakery quando il plugin è spento lavora solo sul testo fra i tag. Prima la regex poteva attraversare attributi e tag e riattivare un gestore di eventi (per esempio `onmouseover`) già neutralizzato da WordPress: un autore o collaboratore poteva far partire uno script nell'anteprima dell'amministratore (XSS salvato).
+- **Telefono**
+  - Il pulsante "Preventivo" resta in testata, accanto a "Menu", per tutta la pagina. Il doppione dentro il menu è stato tolto.
+  - Il menu aperto scorre al suo interno quando lo schermo è basso (telefono in orizzontale, zoom): l'ultima voce si raggiunge.
+- **Test degli adempimenti**
+  - Alla domanda 4 il fuoco va sulla prima risposta visibile: prima finiva su una casella nascosta e lo screen reader non annunciava la domanda.
+  - Il link del risultato si chiama "Usa il risultato nel modulo", porta al modulo (non in cima ai Contatti) e una nota di stato dice che il messaggio è già scritto e mancano nome ed email.
+- **Velocità** (Lighthouse telefono simulato, home: da 92 a 96-97; HTML della home da 165 a 44 KB)
+  - Titolo e frase della hero visibili dal primo disegno: l'animazione li sposta ma non li nasconde. Prima Chrome misurava il logo come elemento più grande.
+  - Il disegno della dea si scarica dal file SVG solo quando la sezione si avvicina, con lo spazio già riservato. Senza JavaScript resta l'immagine.
+    L'indirizzo del file non si legge dalla pagina ma dallo script del tema: un segnaposto inserito in un articolo non può caricare un SVG diverso (emerso dalla revisione di sicurezza).
+- **Guida**
+  - `docs/installazione.md`: compressione (brotli o gzip) e cache lunga di CSS, JS, font e immagini, con le righe per Apache e la verifica dal browser.
+- **Prove automatiche** (`strumenti/prova-sito.js`): pulsante in testata a metà pagina, dea caricata, nota e fuoco dopo il test, fuoco alla domanda 4, menu su schermo basso.
+
 ## 0.5.0, 13 novembre 2026
 
 Revisione completa del sito: pagine, codice, accessibilità, prestazioni e SEO.

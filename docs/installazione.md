@@ -72,6 +72,7 @@ Le scrivi tu, sopra la riga `/* That's all, stop editing! */`. Qui ci sono solo 
 | `IGEA_CF_CONSERVAZIONE` | quanto tenere il registro della presa visione, es. `'24 months ago'` | no, [DA CONFERMARE] con il titolare |
 | `IGEA_CSP_ATTIVA` | `true` rende definitiva la Content Security Policy | no, solo dopo la prova del passo 7 |
 | `IGEA_HSTS_MAX_AGE` | secondi di HSTS: 300, poi 86400, poi 31536000 | no, solo in produzione con HTTPS valido |
+| `IGEA_ACCESSO_TENTATIVI`, `IGEA_ACCESSO_FINESTRA`, `IGEA_ACCESSO_BLOCCO` | accessi sbagliati ammessi per IP (5), in quanti secondi (900), durata del blocco in secondi (900) | no, i valori predefiniti vanno bene |
 | `IGEA_COMMENTI` | `true` riapre commenti e ping, chiusi per impostazione | no |
 
 Fuori dalla produzione, se `IGEA_MAIL_STAGING` manca, le email non partono affatto: nessun messaggio di prova arriva a indirizzi veri.
@@ -113,7 +114,10 @@ Se il plugin viene disattivato, il tema mostra comunque titoli, testi, immagini 
 - Ogni pagina servizio, Contatti, Formazione, News, un articolo, la ricerca e un indirizzo inesistente (404).
 - Il modulo: un invio corretto, uno con l'email sbagliata, uno senza la casella privacy. L'email arriva a `IGEA_MAIL_STAGING`.
 - Su un telefono vero: menu, test in quattro domande, modulo.
-- Console del browser (F12) su tutte le pagine senza essere collegati: nessun messaggio "Content Security Policy". Se non ce ne sono, si può definire `IGEA_CSP_ATTIVA`.
+- Console del browser (F12) su tutte le pagine senza essere collegati: nessun messaggio "Content Security Policy". Se non ce ne sono, si può definire `IGEA_CSP_ATTIVA`. Sul sito locale, con il tema e i mu-plugin da soli, la CSP definitiva non blocca niente (prova del 28 dicembre 2026, modulo compreso); in staging vanno guardati soprattutto i plugin attivi (WPBakery, banner dei cookie, statistiche), che possono aggiungere script in linea. Dopo averla definita, ripetere `prova-sito.js` con `--invia`.
+- **Limite ai tentativi di accesso**: da una finestra anonima, 5 accessi con una password sbagliata; al sesto, anche con quella giusta, compare "troppi tentativi sbagliati". Si sblocca da solo dopo 15 minuti; per sbloccare subito: `wp transient delete --all`. Se il sito è dietro un CDN o un proxy (Cloudflare, il proxy di Plesk), tutti i visitatori possono arrivare con lo stesso IP: in quel caso va chiesto al fornitore di passare a PHP l'IP vero del visitatore in `REMOTE_ADDR`, altrimenti un blocco ferma tutti.
+- **Doppia verifica per gli amministratori**: consigliato il plugin "Two Factor" (WordPress.org) con un'app di autenticazione sul telefono, per ogni utente con ruolo Amministratore.
+- **Impostazioni > Generale**: "Chiunque può registrarsi" spento e ruolo predefinito "Sottoscrittore".
 - I segnaposto gialli rimasti sono l'elenco di ciò che manca: vedi `docs/da-confermare.md`.
 - Prova automatica nel browser, da un computer con Node.js: `node strumenti/prova-sito.js https://indirizzo-dello-staging/`. Aggiungendo `--invia` spedisce anche una richiesta vera dal modulo (arriva a `IGEA_MAIL_STAGING`).
 

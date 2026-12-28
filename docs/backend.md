@@ -26,6 +26,7 @@ Titolo, data e link dai feed RSS di INAIL e del Ministero del Lavoro, aggiornati
 
 - Intestazioni: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`; HSTS solo con `IGEA_HSTS_MAX_AGE`.
 - **Content Security Policy** con `script-src 'self'`: il JavaScript del tema è in un file esterno, senza script in linea. Parte in sola segnalazione (`Report-Only`); diventa definitiva con `IGEA_CSP_ATTIVA` dopo la prova in staging. Non si applica a chi è collegato, per la barra di amministrazione.
+- **Limite ai tentativi di accesso**: dopo 5 accessi sbagliati in 15 minuti dallo stesso indirizzo IP, quell'IP non entra per 15 minuti, nemmeno con la password giusta; dal quarto blocco nelle 24 ore, per 24 ore. Vale per `wp-login.php` e per le password per le applicazioni della REST API. Il messaggio d'errore non dice se il nome utente esiste. L'IP si salva solo come hash, per la durata del blocco. Valori cambiabili con `IGEA_ACCESSO_TENTATIVI`, `IGEA_ACCESSO_FINESTRA`, `IGEA_ACCESSO_BLOCCO`.
 - XML-RPC spento, versione di WordPress nascosta, elenco utenti della REST API solo per chi scrive sul sito, archivi per autore e `?author=N` in 404, autore tolto dagli embed, sitemap senza utenti e tag, commenti chiusi (riapribili con `IGEA_COMMENTI`).
 
 ## Tema

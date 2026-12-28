@@ -1,5 +1,13 @@
 # Novità del tema IGEA
 
+## 0.6.1, 28 dicembre 2026
+
+Dopo il controllo di sicurezza in 14 punti del 28 dicembre: l'unico punto esposto era il login senza limite di tentativi.
+
+- **Limite ai tentativi di accesso** (`mu-plugins/igea-sicurezza.php`): 5 accessi sbagliati in 15 minuti dallo stesso IP bloccano quell'IP per 15 minuti, anche con la password giusta; dal quarto blocco nelle 24 ore, per 24 ore. Vale anche per le password per le applicazioni della REST API. Il messaggio non dice più se il nome utente esiste.
+- **Content Security Policy**: provata in forma definitiva sul sito locale, su 13 pagine, telefono e desktop, con un invio vero del modulo: nessun blocco. Resta da provare in staging con i plugin attivi prima di definire `IGEA_CSP_ATTIVA`.
+- **Guida** (`docs/installazione.md`, passo 7): prova del limite, CDN e proxy, doppia verifica per gli amministratori, registrazione libera spenta.
+
 ## 0.6.0, 24 dicembre 2026
 
 Grafica più interattiva, dopo una ricerca sul web (`revisione/ricerca-interattivita-2026-12-24.md` nei file del progetto). Gli elementi rispondono al visitatore e lo portano al modulo con la richiesta già scritta. Nessuna libreria aggiunta.

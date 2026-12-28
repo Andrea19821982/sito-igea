@@ -175,7 +175,7 @@ function igea_controllo_sicurezza(): array {
 	}
 	return $voci
 		? igea_controllo( 'igea_sicurezza', 'Protezioni del sito da completare', 'recommended', 'Passi della guida di installazione ancora da fare:', $voci )
-		: igea_controllo( 'igea_sicurezza', 'Protezioni del sito complete', 'good', 'Content Security Policy definitiva, modifica dei file spenta, errori nascosti' . ( $produzione && is_ssl() ? ', HSTS attivo.' : '.' ) );
+		: igea_controllo( 'igea_sicurezza', 'Protezioni del sito complete', 'good', 'Limite ai tentativi di accesso attivo, Content Security Policy definitiva, modifica dei file spenta, errori nascosti' . ( $produzione && is_ssl() ? ', HSTS attivo.' : '.' ) );
 }
 
 function igea_controllo_wpbakery(): array {
